@@ -1,0 +1,126 @@
+import type { SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+const base = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+export function HomeIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+    </svg>
+  );
+}
+
+/** Träning: konor */
+export function TrainingIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M8.5 4h3l4 15h-11z" />
+      <path d="M3 19h13" />
+      <path d="M17 12h4M19 10v4" />
+    </svg>
+  );
+}
+
+/** Match: tavla med X och O */
+export function MatchIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="m7 9 3 3m0-3-3 3" />
+      <circle cx="16" cy="14.5" r="2" />
+      <path d="M12 8h5" />
+    </svg>
+  );
+}
+
+/** Plan: mål/sikte */
+export function PlanIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Situationsbank: kort */
+export function BankIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="6" y="3" width="13" height="16" rx="2" />
+      <path d="M4 7v12a2 2 0 0 0 2 2h10" />
+      <path d="M10 8h5M10 12h5" />
+    </svg>
+  );
+}
+
+export function UserIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
+  );
+}
+
+export function HistoryIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+export function PlusIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function SparkIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+    </svg>
+  );
+}
+
+export function CheckIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function LockIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="4" y="10" width="16" height="11" rx="2.5" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+export function ArrowRightIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}

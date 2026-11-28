@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* GAMEPLAN – designsystem
+   Mörk, sportig bas. Lime = träning/primär, glöd (orange) = match.
+   Styrka/Möjlighet/Begränsning har egna färger som används konsekvent. */
+
+@theme {
+  --color-bg: #070b14;
+  --color-surface: #0e1525;
+  --color-surface-2: #151f35;
+  --color-surface-3: #1d2944;
+  --color-line: #24324f;
+  --color-line-strong: #33456b;
+  --color-text: #edf2fa;
+  --color-muted: #94a1bb;
+  --color-faint: #64718c;
+
+  --color-lime: #c6f432;
+  --color-lime-soft: #c6f43222;
+  --color-lime-ink: #0c1400;
+  --color-ember: #ff7a3d;
+  --color-ember-soft: #ff7a3d22;
+  --color-ember-ink: #1f0a00;
+  --color-sky: #5cc8ff;
+  --color-sky-soft: #5cc8ff1f;
+  --color-amber: #ffb547;
+  --color-amber-soft: #ffb5471f;
+  --color-danger: #ff5c6c;
+  --color-danger-soft: #ff5c6c1f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --radius-card: 1.25rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Diskret planlinje-mönster i bakgrunden */
+.court-bg {
+  background-image:
+    radial-gradient(1200px 500px at 50% -200px, #1a2a4a 0%, transparent 70%),
+    radial-gradient(600px 300px at 100% 0%, #c6f43210 0%, transparent 70%);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-lime-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px; /* undviker zoom i iOS */
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Låt aldrig långt innehåll i ett grid tvinga fram horisontell scroll. */
+@layer base {
+  :where(.grid) > * {
+    min-width: 0;
+  }
+}

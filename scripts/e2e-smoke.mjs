@@ -1,0 +1,224 @@
+// =====================================================================
+// GAMEPLAN – helhetstest i webbläsaren (etapp 1)
+//
+// Skapar ett nytt konto och går igenom hela spelarflödet:
+// registrering → introduktion → spelidentitet → fokus → vecka →
+// träning → match → reflektion → egen situation → historik →
+// export → radering av kontot.
+//
+// Kräver att appen kör (npm run dev) mot lokal Supabase.
+// Kör: npm run test:e2e   (BASE_URL kan anges, standard http://localhost:3000)
+// =====================================================================
+import { chromium, devices } from "playwright";
+import assert from "node:assert/strict";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const email = `e2e-${Date.now()}@gameplan.test`;
+const password = "testlosen123";
+
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+);
+const context = await browser.newContext({ ...devices["iPhone 13"] });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+
+let step = 0;
+async function check(name, fn) {
+  step++;
+  try {
+    await fn();
+    console.log(`✓ ${step}. ${name}`);
+  } catch (err) {
+    console.error(`✗ ${step}. ${name}\n  ${err.message}`);
+    await page.screenshot({ path: `e2e-fel-${step}.png`, fullPage: true }).catch(() => {});
+    await browser.close();
+    process.exit(1);
+  }
+}
+
+const url = (path) => `${BASE}${path}`;
+const isoIn = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toLocaleDateString("sv-SE");
+};
+
+await check("Utloggad besökare skickas till inloggningen", async () => {
+  await page.goto(url("/plan"));
+  await page.waitForURL(/\/logga-in\?next=%2Fplan/);
+});
+
+await check("Skapa konto", async () => {
+  await page.goto(url("/skapa-konto"));
+  await page.fill("#display_name", "Testa");
+  await page.fill("#email", email);
+  await page.fill("#password", password);
+  await page.check('input[name="privacy_ack"]');
+  await page.getByRole("button", { name: "Skapa konto" }).click();
+  await page.waitForURL(/\/kom-igang/);
+});
+
+await check("Introduktion: spelhand och positioner (anfall och försvar oberoende)", async () => {
+  await page.selectOption("#birth_year", "2009");
+  await page.getByRole("button", { name: "Vänsterhänt" }).click();
+  await page.getByRole("button", { name: "Fortsätt" }).click();
+  await page.getByRole("button", { name: /Högernia/ }).click();
+  await page.getByRole("button", { name: /Högersex/ }).click();
+  await page.getByRole("button", { name: "Fortsätt" }).click();
+  await page.getByRole("button", { name: /Position 3/ }).click();
+  await page.getByRole("button", { name: "Fortsätt" }).click();
+  await page.getByRole("button", { name: "Börja med min spelidentitet" }).click();
+  await page.waitForURL(/\/plan\/identitet/);
+});
+
+await check("Spelidentitet i små steg + styrka", async () => {
+  await page.locator("textarea[name=answer]").fill("En spelare som vågar utmana och skapar för andra.");
+  await page.getByRole("button", { name: "Spara och fortsätt" }).click();
+  await page.waitForURL(/steg=2/);
+  for (const n of [3, 4, 5]) {
+    await page.getByRole("link", { name: "Hoppa över" }).click();
+    await page.waitForURL(new RegExp(`steg=${n}`));
+  }
+  await page.getByLabel("Lägg till styrka").fill("Hårt skott");
+  await page.getByRole("button", { name: "Lägg till" }).click();
+  await page.getByText("Hårt skott").waitFor();
+  await page.getByRole("link", { name: "Klar" }).click();
+  await page.waitForURL(/\/plan$/);
+  await page.getByText("En spelare som vågar utmana").waitFor();
+});
+
+await check("Skapa huvudfokus med VAD/HUR/VARFÖR", async () => {
+  await page.getByRole("link", { name: "Välj huvudfokus" }).click();
+  await page.waitForURL(/\/plan\/fokus\/ny/);
+  await page.fill("#title", "Kliva med kontroll som 3:a");
+  await page.getByRole("button", { name: "Försvar", exact: true }).click();
+  await page.getByRole("button", { name: /Bygga bort en begränsning/ }).click();
+  await page.locator("textarea[name=what]").fill("Kliva mot nian utan att bli passerad.");
+  await page.locator("textarea[name=how]").fill("När nian tar emot kliver jag, med korta steg.");
+  await page.locator("textarea[name=why]").fill("Vi släpper in för många genombrott centralt.");
+  await page.getByRole("button", { name: "Spara fokus" }).click();
+  await page.waitForURL(/\/plan\/fokus\/[0-9a-f-]+\?ny=1/);
+  await page.getByText("Ditt fokus är sparat").waitFor();
+});
+
+await check("Kompletterande fokus från situationsbanken (anpassad efter position och spelhand)", async () => {
+  await page.goto(url("/situationer?valj=fokus&niva=complement"));
+  // Vänsterhänt högernia ska se den vänsterhänta situationen men inte den högerhänta.
+  await page.getByText("Skapa skottläge som vänsterhänt högernia").waitFor();
+  assert.equal(await page.getByText("Angrepp som högerhänt högernia").count(), 0);
+  await page.getByRole("link", { name: /När försvararen kliver högt mot högernian/ }).click();
+  await page.getByRole("link", { name: "Utgå från den här situationen" }).click();
+  await page.waitForURL(/situation=h9-forsvarare-kliver-hogt/);
+  assert.equal(await page.inputValue("#title"), "När försvararen kliver högt mot högernian");
+  await page.getByRole("button", { name: "Spara fokus" }).click();
+  await page.waitForURL(/\/plan\/fokus\/[0-9a-f-]+\?ny=1/);
+});
+
+await check("Veckoplanering", async () => {
+  await page.goto(url("/vecka"));
+  await page.getByPlaceholder("Eget fokus för veckan…").fill("Prata mer i försvaret");
+  await page.getByRole("button", { name: "Lägg till", exact: true }).click();
+  await page.locator("#intention").fill("Fokus på försvaret, laget kör mycket försvar.");
+  await page.getByRole("button", { name: "Spara veckans fokus" }).click();
+  await page.waitForURL(/\/hem\?vecka=sparad/);
+  await page.getByText("Prata mer i försvaret").waitFor();
+});
+
+await check("Träning: välj fokus utifrån innehåll och reflektera efteråt", async () => {
+  await page.goto(url("/traning"));
+  await page.getByRole("button", { name: "Mycket försvar" }).click();
+  await page.getByRole("button", { name: /Kliva med kontroll som 3:a/ }).first().click();
+  await page.locator("#intention").fill("Korta steg när nian tar emot.");
+  await page.getByRole("button", { name: "Kör!" }).click();
+  await page.waitForURL(/\/traning\/[0-9a-f-]+$/);
+  await page.getByRole("button", { name: /^Delvis/ }).click();
+  await page.locator("textarea[name=reflection]").fill("Fick tre lägen, två gick bra.");
+  await page.getByRole("button", { name: "Spara", exact: true }).click();
+  await page.waitForURL(/\/traning\?klar=1/);
+  await page.getByText("Fick tre lägen").count();
+});
+
+let matchUrl = "";
+await check("Matchplan med spelstart och kopplad anteckning", async () => {
+  await page.goto(url("/match/ny"));
+  await page.fill("#opponent", "Testlaget HK");
+  await page.fill("#match_date", isoIn(2));
+  await page.getByRole("button", { name: "Hemma" }).click();
+  await page.getByRole("button", { name: "Skapa och gör matchplan" }).click();
+  await page.waitForURL(/\/match\/[0-9a-f-]+$/);
+  matchUrl = page.url();
+
+  await page.getByLabel("Spelstartens namn").fill("Blå");
+  const playsSection = page.locator("details", { hasText: "Våra spelstarter" });
+  await playsSection.locator("textarea[name=content]").fill("Kryss V9–M9, linjen spärrar.");
+  await playsSection.getByRole("button", { name: "Lägg till" }).click();
+  await page.getByText("Kryss V9–M9, linjen spärrar.").waitFor();
+
+  const edges = page.locator("details", { hasText: "Medspelares fördelar" });
+  await edges.locator("summary").click();
+  await edges.locator("textarea[name=content]").fill("Vår V9 vinner en mot en mot deras 2:a.");
+  await edges.locator("select[name=linked_note_id]").selectOption({ label: "Blå" });
+  await edges.getByRole("button", { name: "Lägg till" }).click();
+  await edges.getByText("↔ Blå").waitFor();
+});
+
+await check("Frivillig matchreflektion", async () => {
+  await page.goto(`${matchUrl}/reflektion`);
+  await page.locator("textarea[name=did_well]").fill("Bra kommunikation i försvaret.");
+  await page.locator("textarea[name=take_forward]").fill("Kliva tidigare.");
+  await page.getByRole("button", { name: "Spara reflektion" }).click();
+  await page.waitForURL(/reflektion=sparad/);
+  await page.getByText("Kliva tidigare.").waitFor();
+});
+
+await check("Egen situation → veckans fokus", async () => {
+  await page.goto(url("/situationer/egen/ny"));
+  await page.fill("#title", "När deras 3:a kliver mot mig");
+  await page.fill("#questions", "Vad öppnas bakom?\nVem blir fri?");
+  await page.getByRole("button", { name: "Spara situation" }).click();
+  await page.waitForURL(/\/situationer\/egen\/[0-9a-f-]+$/);
+  await page.getByRole("button", { name: "Lägg i veckans fokus" }).click();
+  await page.waitForURL(/\/vecka\?tillagd=1/);
+  await page.getByText("När deras 3:a kliver mot mig").waitFor();
+});
+
+await check("Historiken visar utvecklingen", async () => {
+  await page.goto(url("/historik"));
+  await page.getByText("Nytt huvudfokus: Kliva med kontroll som 3:a").waitFor();
+  await page.getByText("Match mot Testlaget HK").count();
+});
+
+await check("Export innehåller bara egen data", async () => {
+  const res = await page.request.get(url("/profil/export"));
+  assert.equal(res.status(), 200);
+  const data = await res.json();
+  assert.equal(data.profile.display_name, "Testa");
+  assert.deepEqual(data.profile.attack_positions.sort(), ["H6", "H9"]);
+  assert.deepEqual(data.profile.defense_positions, ["P3"]);
+  assert.equal(data.focus_areas.length, 2);
+  assert.equal(data.training_sessions.length, 1);
+  assert.equal(data.matches[0].notes.length, 2);
+  assert.ok(!JSON.stringify(data).includes("HEMLIGT"), "Exporten innehåller annan användares data!");
+});
+
+await check("Radera kontot", async () => {
+  await page.goto(url("/profil"));
+  await page.getByText("Radera konto").click();
+  await page.fill("#confirm", "RADERA");
+  await page.getByRole("button", { name: "Radera mitt konto" }).click();
+  await page.waitForURL(/\/\?raderad=1/);
+  await page.goto(url("/logga-in"));
+  await page.fill("#email", email);
+  await page.fill("#password", password);
+  await page.getByRole("button", { name: "Logga in" }).click();
+  await page.getByText("Fel e-postadress eller lösenord.").waitFor();
+});
+
+await browser.close();
+if (errors.length) {
+  console.error("Fel i webbläsaren:\n" + errors.join("\n"));
+  process.exit(1);
+}
+console.log(`\nAlla ${step} steg gick igenom.`);

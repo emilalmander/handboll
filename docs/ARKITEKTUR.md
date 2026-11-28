@@ -1,0 +1,110 @@
+# GAMEPLAN – arkitektur
+
+## Översikt
+
+```
+Webbläsare (mobil först, PWA)
+   │  Server Components + Server Actions (inget API-lager att underhålla)
+   ▼
+Next.js 16 på Vercel ── proxy.ts förnyar sessionen, skickar utloggade till /logga-in
+   │  @supabase/ssr – alltid med användarens egen session
+   ▼
+Supabase: Postgres + Auth
+   └─ Row Level Security på varje tabell (endast ägaren)
+```
+
+| Val | Varför |
+|---|---|
+| **Next.js 16, App Router** | Server Components läser data direkt; Server Actions för alla ändringar. `cacheComponents` är avstängt – allt är personligt och ska renderas per request. |
+| **TypeScript + Zod** | Typer från databasen (`npm run db:types`) och validering av all indata på servern. |
+| **Tailwind CSS 4** | Designsystemet finns som tokens i `src/app/globals.css`. Gemensamma komponenter i `src/components/ui.tsx`. |
+| **Supabase** | Postgres med RLS, inbyggd autentisering, EU-hosting möjlig. Ingen service-nyckel används i appen. |
+
+## Kodstruktur
+
+```
+src/
+├── app/
+│   ├── page.tsx                 Startsida för utloggade
+│   ├── (auth)/                  Logga in, skapa konto, glömt lösenord
+│   ├── auth/callback/           Länkar från bekräftelse-/återställningsmejl
+│   ├── kom-igang/               Introduktion (profil och positioner)
+│   ├── om-dina-data/            Information om databehandling
+│   └── (app)/                   Inloggad app med navigation
+│       ├── hem/                 Startsida: fokus + Träning/Match
+│       ├── traning/             Välj fokus, dagens fokus, efterreflektion
+│       ├── match/               Matcher, matchplan, matchreflektion
+│       ├── plan/                Identitet, egenskaper, fokusområden
+│       ├── vecka/               Veckans fokus
+│       ├── historik/            Tidslinje och jämförelser
+│       ├── situationer/         Situationsbank + egna situationer
+│       └── profil/              Profil, export, radering
+├── components/                  Återanvändbara komponenter
+├── content/situationer/         Situationsbanken (redigeras i kod)
+├── lib/
+│   ├── actions/                 Server Actions (all skrivning)
+│   ├── data/                    Läsfunktioner (Data Access Layer)
+│   ├── coach/questions.ts       Frågemotorn (följdfrågor)
+│   ├── nudges.ts                Varsamma påminnelser
+│   ├── auth.ts                  Session och profil
+│   └── supabase/                Klienter för server och proxy
+└── proxy.ts
+supabase/
+├── migrations/                  Databasschema + RLS
+└── seed.sql                     Testdata (endast lokalt)
+tests/
+├── unit/                        Enhetstester
+└── rls/                         Integritetstester mot databasen
+scripts/e2e-smoke.mjs            Helhetstest i webbläsaren
+```
+
+## Datamodell
+
+Alla tabeller har `user_id` (eller `id` för profiler) kopplat till `auth.users` med `on delete cascade`.
+
+| Tabell | Innehåll |
+|---|---|
+| `profiles` | Namn, födelseår, spelhand, roll (`player`/`coach`), positioner i anfall och försvar (oberoende listor + primär). Skapas automatiskt vid registrering. |
+| `player_identity` | Spelidentiteten – fyra svar. |
+| `identity_snapshots` | Tidigare versioner av identiteten + dåvarande styrkor (skrivs av trigger). |
+| `player_traits` | Styrkor, möjligheter, begränsningar. Arkiveras i stället för att raderas. |
+| `focus_areas` | Huvud-/kompletterande fokus med område, inriktning, VAD/HUR/VARFÖR, koppling till situation, utvärderingsdatum, avslut och avslutande reflektion. |
+| `weekly_plans` + `weekly_plan_items` | Veckans riktning (en per vecka) och valda fokus med "hur". |
+| `training_sessions` | Träningens innehåll, valt fokus, avsikt, utfall (ja/delvis/nej) och reflektion. |
+| `matches` + `match_notes` + `match_reflections` | Match, egen matchplan i sju kategorier (anteckningar kan länkas till spelstarter) och frivillig reflektion. |
+| `custom_situations` | Spelarens egna situationer. |
+| `nudge_dismissals` | Avfärdade påminnelser (för att inte tjata). |
+
+Regler som databasen själv upprätthåller:
+
+- Högst **ett** aktivt huvudfokus (unikt delindex) och högst **tre** kompletterande (uppskjuten constraint-trigger, så att byte av huvudfokus fungerar i en transaktion via `promote_focus`).
+- Giltiga positionskoder per sida, och primär position måste finnas i listan.
+- Sammansatta främmande nycklar `(id, user_id)` – en rad kan aldrig kopplas till någon annans data.
+- Längdbegränsningar på all fritext.
+
+Databasfunktioner: `export_my_data()` (körs med användarens rättigheter), `delete_my_account()` (raderar bara den inloggades konto), `promote_focus(target)`.
+
+## Frågemotorn och AI (etapp 2)
+
+`src/lib/coach/questions.ts` exporterar `followUpQuestions(context) → string[]`. I etapp 1 är den regelbaserad och följer produktens prioritering: förtydliga → fördjupa → (exempel finns i situationsbanken). Den anropas från `ReflectiveTextarea`, som visar högst tre frågor efter en paus i skrivandet.
+
+Så kopplas AI in:
+
+1. Skapa en Server Action, t.ex. `src/lib/actions/coach.ts`, som tar emot `QuestionContext` och anropar en AI-tjänst. API-nyckeln läses från en servervariabel (t.ex. `ANTHROPIC_API_KEY`) – **aldrig** med `NEXT_PUBLIC_`-prefix.
+2. Bygg prompten av: spelarens positioner och spelhand, aktuella fokus, relevant situation ur banken och spelarens text. Instruera modellen att bara ställa frågor (en huvudfråga + 1–3 följdfrågor), att presentera förslag som möjligheter och att inte hitta på tekniska råd.
+3. Låt `ReflectiveTextarea` anropa actionen (med den regelbaserade motorn som reserv om AI inte svarar).
+4. Fundera på dataminimering: skicka så lite personlig information som möjligt, och informera om det på `/om-dina-data`.
+
+## Etapp 3 – lag och tränare
+
+Grundprincip: **tränaren får aldrig läsrättigheter till spelarens tabeller.** Därför behöver inga befintliga RLS-regler ändras. Förslag på tillägg:
+
+| Tabell / funktion | Syfte |
+|---|---|
+| `groups` (id, name, coach_id, invite_code) | Tränaren skapar en grupp. RLS: tränaren ser sina grupper. |
+| `group_members` (group_id, user_id, joined_at) | Spelaren går med via inbjudningskod. Spelaren kan lämna själv. |
+| `shared_summaries` (id, user_id, group_id, content, status `draft`/`shared`, shared_at) | Appen föreslår en sammanfattning som spelaren granskar och redigerar. Tränaren kan bara läsa rader med `status = 'shared'` i sina grupper. |
+| `feedback_requests` (user_id, group_id, created_at, resolved_at) | "Jag vill ha återkoppling". |
+| `group_activity(group_id)` – `security definer`-funktion | Returnerar per spelare **endast** `active_this_week`, `has_week_plan` och `requested_feedback` – aldrig innehåll. Kontrollerar att anroparen är gruppens tränare. |
+
+Rollen `coach` finns redan i `profiles.role` och kan inte sättas av användaren själv (kolumnrättigheter). Integritetstesterna i `tests/rls/` bör utökas så att en tränare i samma grupp verifieras kunna se *ingenting* utöver ovanstående.
