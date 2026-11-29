@@ -23,9 +23,8 @@ export default async function MatchReflectionPage({ params }: PageProps<"/match/
       <PageHeader
         back={{ href: `/match/${match.id}`, label: match.opponent }}
         crumb="Matchreflektion"
-        eyebrow={`Matchreflektion · ${formatDate(match.match_date)}`}
+        eyebrow={formatDate(match.match_date)}
         title="Hur gick det?"
-        subtitle="Frivilligt. Svara kort, utveckla eller hoppa över frågor."
       />
       <ReflectionForm
         matchId={match.id}

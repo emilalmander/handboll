@@ -3,15 +3,15 @@ import Link from "next/link";
 import { getCategory, getSituation, pickInspiration, situationsFor } from "@/content/situationer";
 import { NudgeCard } from "@/components/nudge-card";
 import { ActivityTabs } from "@/components/plan-tabs";
-import { Badge, ButtonLink, FormMessage, ListLink, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
+import { Badge, FormMessage, ListLink, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { playerContext, requireProfile } from "@/lib/auth";
 import { getDismissals, getOpenSessionToday, getRecentSessions, getWeekPlan } from "@/lib/data/activity";
 import { getActiveFocus } from "@/lib/data/plan";
 import { getActivePlays } from "@/lib/data/samarbeten";
 import { relativeDay, todayISO } from "@/lib/dates";
-import { AREAS, OUTCOMES, areaForCategory, type Area, type Outcome } from "@/lib/labels";
+import { OUTCOMES, areaForCategory, type Outcome } from "@/lib/labels";
 import { computeNudges } from "@/lib/nudges";
-import { PLAY_STATUS, teammateTitle } from "@/lib/samarbeten";
+import { teammateTitle } from "@/lib/samarbeten";
 import { TrainingPicker, type PickOption } from "./training-picker";
 
 export const metadata: Metadata = { title: "Träning" };
@@ -61,7 +61,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
       key: `f-${f.id}`,
       group: "focus",
       title: f.title,
-      subtitle: `${f.level === "main" ? "Huvudfokus" : "Kompletterande"} · ${AREAS[f.area as Area]}`,
+      subtitle: f.level === "main" ? "Huvudfokus" : undefined,
       area: f.area,
       focus_area_id: f.id,
       situation_slug: f.situation_slug,
@@ -75,7 +75,6 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
       key: `p-${p.id}`,
       group: "play",
       title: `${p.name} med ${who}`,
-      subtitle: `Samarbete · ${PLAY_STATUS[p.status].label}`,
       area: "attack",
       teammate_play_id: p.id,
       how: p.note,
@@ -89,7 +88,6 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
       key: `s-${s.slug}`,
       group: "situation",
       title: s.title,
-      subtitle: getCategory(s.category)?.label,
       area: areaForCategory(s.category),
       categorySide: side,
       category: s.category,
@@ -111,7 +109,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
   return (
     <>
       <ActivityTabs active="traning" />
-      <PageHeader eyebrow="Träning" title="Vad utvecklar du idag?" />
+      <PageHeader title="Vad utvecklar du idag?" />
 
       {(klar || stangd || byt) && (
         <div className="mb-6">
@@ -138,14 +136,9 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Pågående träning</p>
                 <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">{open.focus_title}</p>
                 {open.intention && <p className="mt-1 text-sm text-muted">{open.intention}</p>}
-                <p className="mt-3 text-sm font-semibold">Efter träningen: hur gick det? →</p>
+                <p className="mt-3 text-sm font-semibold">Utvärdera →</p>
               </Link>
-            ) : (
-              <p className="mb-6 border-l-2 border-lime pl-4 text-[15px] leading-relaxed text-muted">
-                Du kan inte alltid styra vilka situationer som uppstår. Men du kan påverka hur du väljer att delta,
-                tänka och agera.
-              </p>
-            )}
+            ) : null}
 
             {nudge && (
               <div className="mb-8">
@@ -155,11 +148,6 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
 
             {!open && <TrainingPicker options={options} />}
 
-            {open && (
-              <ButtonLink href={`/traning/${open.id}`} size="lg" className="w-full">
-                Öppna dagens fokus
-              </ButtonLink>
-            )}
           </>
         }
         side={

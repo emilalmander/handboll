@@ -102,8 +102,7 @@ export default async function FocusPage({ params, searchParams }: PageProps<"/pl
       ) : (
         <Card>
           <p className="text-sm text-muted">
-            {sessions.length} {sessions.length === 1 ? "träning" : "träningar"} med det här fokuset. Fick du arbeta med
-            det?
+            {sessions.length} {sessions.length === 1 ? "träning" : "träningar"}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {counts.map(({ o, n }) => (
@@ -140,9 +139,6 @@ export default async function FocusPage({ params, searchParams }: PageProps<"/pl
               Avsluta fokus <span className="float-right text-muted group-open:rotate-180">⌄</span>
             </summary>
             <div className="border-t border-line p-5">
-              <p className="mb-4 text-sm text-muted">
-                Har du kommit dit du ville – eller är det dags för något annat? Fokuset sparas i din historik.
-              </p>
               <EndFocusForm id={focus.id} />
             </div>
           </details>

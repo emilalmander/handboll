@@ -17,10 +17,10 @@ export function SignUpForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <div>
-        <Label htmlFor="display_name" hint="Förnamn eller smeknamn räcker.">
+        <Label htmlFor="display_name">
           Namn
         </Label>
-        <Input id="display_name" name="display_name" autoComplete="given-name" maxLength={60} required />
+        <Input id="display_name" name="display_name" autoComplete="given-name" maxLength={60} placeholder="Förnamn eller smeknamn" required />
         <FieldError>{state.fieldErrors?.display_name}</FieldError>
       </div>
       <div>

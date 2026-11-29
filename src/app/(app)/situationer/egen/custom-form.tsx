@@ -23,10 +23,10 @@ export function CustomSituationForm({ defaults = {} }: { defaults?: Defaults }) 
     <form onSubmit={onSubmit} className="grid gap-6" noValidate>
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
       <div>
-        <Label htmlFor="title" hint="Beskriv situationen kort, t.ex. ”När 3:an kliver mot mig som mittnia”.">
+        <Label htmlFor="title">
           Situation
         </Label>
-        <Input id="title" name="title" maxLength={120} defaultValue={defaults.title} />
+        <Input id="title" name="title" maxLength={120} defaultValue={defaults.title} placeholder="T.ex. När 3:an kliver mot mig som mittnia" />
         <FieldError>{state.fieldErrors?.title}</FieldError>
       </div>
       <div>
@@ -44,13 +44,13 @@ export function CustomSituationForm({ defaults = {} }: { defaults?: Defaults }) 
         </Select>
       </div>
       <div>
-        <Label htmlFor="description" hint="Vad händer? Vad gör det svårt?">
+        <Label htmlFor="description">
           Beskrivning
         </Label>
-        <Textarea id="description" name="description" rows={3} defaultValue={defaults.description ?? ""} />
+        <Textarea id="description" name="description" rows={3} defaultValue={defaults.description ?? ""} placeholder="Vad händer? Vad gör det svårt?" />
       </div>
       <div>
-        <Label htmlFor="questions" hint="En fråga per rad. Vad vill du fundera på?">
+        <Label htmlFor="questions" hint="En per rad.">
           Mina frågor
         </Label>
         <Textarea
@@ -62,10 +62,10 @@ export function CustomSituationForm({ defaults = {} }: { defaults?: Defaults }) 
         />
       </div>
       <div>
-        <Label htmlFor="my_focus" hint="Hur vill du agera?">
+        <Label htmlFor="my_focus">
           Mitt fokus
         </Label>
-        <Textarea id="my_focus" name="my_focus" rows={3} defaultValue={defaults.my_focus ?? ""} />
+        <Textarea id="my_focus" name="my_focus" rows={3} defaultValue={defaults.my_focus ?? ""} placeholder="Hur vill du agera?" />
       </div>
       <FormMessage error={state.error} />
       <div className="grid grid-cols-2 gap-2">

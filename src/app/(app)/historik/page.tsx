@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlanTabs } from "@/components/plan-tabs";
-import { Badge, Card, EmptyState, PageHeader, cx } from "@/components/ui";
+import { Badge, Card, EmptyState, cx } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { getMatches, getRecentSessions, getRecentWeekPlans } from "@/lib/data/activity";
-import { getActiveFocus, getEndedFocus, getIdentity, getIdentitySnapshots, getTraits } from "@/lib/data/plan";
+import { getActiveFocus, getEndedFocus, getIdentitySnapshots, getTraits } from "@/lib/data/plan";
 import { daysBetween, formatDate, isoWeekNumber, todayISO } from "@/lib/dates";
 import { OUTCOMES, type Outcome } from "@/lib/labels";
 
@@ -40,14 +40,13 @@ export default async function HistoryPage({ searchParams }: PageProps<"/historik
   const filter = FILTERS.find((f) => f.key === sp.visa)?.key ?? "alla";
   const today = todayISO();
 
-  const [ended, active, weeks, sessions, matches, snapshots, identity, traits] = await Promise.all([
+  const [ended, active, weeks, sessions, matches, snapshots, traits] = await Promise.all([
     getEndedFocus(50),
     getActiveFocus(),
     getRecentWeekPlans(52),
     getRecentSessions(200),
     getMatches(),
     getIdentitySnapshots(),
-    getIdentity(),
     getTraits(),
   ]);
 
@@ -117,41 +116,30 @@ export default async function HistoryPage({ searchParams }: PageProps<"/historik
   return (
     <>
       <PlanTabs active="historik" />
-      <PageHeader eyebrow="Utveckling över tid" title="Historik" />
+      <h1 className="sr-only">Historik</h1>
 
       {filter === "alla" && (oldSnapshot || oldFocus) && (
         <Card className="mb-8 border-sky/30">
           <p className="text-xs font-semibold uppercase tracking-wider text-sky">Då och nu</p>
           {oldSnapshot ? (
-            <>
-              <p className="mt-2 text-sm text-muted">
-                {formatDate(oldSnapshot.captured_at.slice(0, 10), { month: "long", year: "numeric" })} beskrev du dina
-                styrkor så här:
-              </p>
-              <p className="mt-1 font-semibold">{oldSnapshot.strengths.join(", ") || "–"}</p>
-              <p className="mt-3 text-sm text-muted">Idag:</p>
-              <p className="mt-1 font-semibold">{strengthsNow.join(", ") || "–"}</p>
-              {oldSnapshot.player_type && identity?.player_type && oldSnapshot.player_type !== identity.player_type && (
-                <div className="mt-3 grid gap-1 border-t border-line pt-3 text-sm">
-                  <p>
-                    <span className="text-muted">Då ville du vara: </span>
-                    {oldSnapshot.player_type}
-                  </p>
-                  <p>
-                    <span className="text-muted">Nu: </span>
-                    {identity.player_type}
-                  </p>
-                </div>
-              )}
-              <p className="mt-4 text-[15px]">Har din bild av dina styrkor förändrats?</p>
-            </>
+            <dl className="mt-3 grid grid-cols-2 gap-4">
+              <div>
+                <dt className="text-xs text-faint">
+                  {formatDate(oldSnapshot.captured_at.slice(0, 10), { month: "long", year: "numeric" })}
+                </dt>
+                <dd className="mt-1 font-semibold">{oldSnapshot.strengths.join(", ") || "–"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-faint">Idag</dt>
+                <dd className="mt-1 font-semibold">{strengthsNow.join(", ") || "–"}</dd>
+              </div>
+            </dl>
           ) : (
             oldFocus && (
-              <>
-                <p className="mt-2 text-sm text-muted">För några månader sedan arbetade du med</p>
-                <p className="mt-1 font-semibold">{oldFocus.title}</p>
-                <p className="mt-4 text-[15px]">Vad gör du annorlunda idag? Har det blivit mindre begränsande?</p>
-              </>
+              <p className="mt-2">
+                <span className="text-muted">För några månader sedan: </span>
+                <span className="font-semibold">{oldFocus.title}</span>
+              </p>
             )
           )}
         </Card>

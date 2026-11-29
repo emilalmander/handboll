@@ -49,7 +49,7 @@ export function EndFocusForm({ id }: { id: string }) {
         name="end_reflection"
         prompt="focus-end"
         label="Vad har du utvecklat – och vad tar du med dig?"
-        hint="Frivilligt, men värdefullt att kunna läsa senare."
+        optional
         rows={4}
       />
       <FormMessage error={state.error} />

@@ -56,7 +56,7 @@ export function WeekPlanner({
     const title = ownText.trim();
     if (!title) return nudgeField(ownRef.current);
     const key = `own-${Date.now()}`;
-    setOpts((prev) => [...prev, { key, title, subtitle: "Eget fokus" }]);
+    setOpts((prev) => [...prev, { key, title }]);
     setSelected((prev) => new Set(prev).add(key));
     setOwnText("");
   }
@@ -85,7 +85,7 @@ export function WeekPlanner({
           <summary className="cursor-pointer list-none p-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-faint">Förra veckan</span>
             <span className="mt-0.5 block text-sm text-muted">{lookBackSummary}</span>
-            <span className="mt-1 block text-sm font-semibold text-text group-open:hidden">Titta tillbaka (frivilligt) ⌄</span>
+            <span className="mt-1 block text-sm font-semibold text-text group-open:hidden">Titta tillbaka ⌄</span>
           </summary>
           <div className="border-t border-line p-4">
             <Label htmlFor="look_back">Vad tar du med dig från förra veckan?</Label>
@@ -95,11 +95,8 @@ export function WeekPlanner({
       )}
 
       <section>
-        <h2 className="font-display text-xl font-bold uppercase">Vad vill du utveckla den här veckan?</h2>
-        <p className="mt-1 text-sm text-muted">
-          Välj ett eller flera. Det är en riktning – inte ett schema. På varje träning väljer du själv vad som passar.
-        </p>
-        <ul className="mt-4 grid gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-faint">Välj ett eller flera</h2>
+        <ul className="mt-2 grid gap-2">
           {opts.map((o) => {
             const on = selected.has(o.key);
             return (
@@ -126,7 +123,7 @@ export function WeekPlanner({
                 </button>
                 {on && (
                   <div className="px-4 pb-4">
-                    <label className="mb-1 block text-sm text-muted" htmlFor={`how-${o.key}`}>
+                    <label className="sr-only" htmlFor={`how-${o.key}`}>
                       Hur vill du arbeta med det den här veckan?
                     </label>
                     <Textarea
@@ -134,7 +131,7 @@ export function WeekPlanner({
                       rows={2}
                       value={hows[o.key] ?? ""}
                       onChange={(e) => setHows((h) => ({ ...h, [o.key]: e.target.value }))}
-                      placeholder="T.ex. testa minst tre gånger per träning när vi kör anfall"
+                      placeholder="Hur? T.ex. testa minst tre gånger per träning"
                     />
                   </div>
                 )}
@@ -168,14 +165,12 @@ export function WeekPlanner({
           </button>
         </div>
         <Link href="/situationer" className="mt-3 inline-block text-sm font-semibold text-muted hover:text-text">
-          Hitta inspiration i situationsbanken →
+          Fler idéer i Situationer →
         </Link>
       </section>
 
       <section>
-        <Label htmlFor="intention" hint="Vet du vad laget tränar på? Vad upplever du själv att du behöver?">
-          Vad vill du prioritera den här veckan?
-        </Label>
+        <Label htmlFor="intention">Vad vill du prioritera den här veckan?</Label>
         <Textarea id="intention" rows={3} value={intent} onChange={(e) => setIntent(e.target.value)} />
       </section>
 

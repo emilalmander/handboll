@@ -14,11 +14,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={coach ? "Tränare" : "Profil"}
-        title={profile.display_name || "Min profil"}
-        subtitle="Dina uppgifter och inställningar."
-      />
+      <PageHeader eyebrow={coach ? "Tränare" : undefined} title={profile.display_name || "Min profil"} />
 
       <div className="grid gap-2">
         {coach ? (

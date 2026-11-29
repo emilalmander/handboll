@@ -12,9 +12,7 @@ export default async function NewTeammatePage() {
       <PageHeader
         back={{ href: "/samarbeten", label: "Samarbeten" }}
         crumb="Ny medspelare"
-        eyebrow="Samarbeten"
         title="Ny medspelare"
-        subtitle="Vem vill du bygga samarbeten med? Lägg till de samarbeten ni har eller vill testa."
       />
       <TeammateForm />
     </>

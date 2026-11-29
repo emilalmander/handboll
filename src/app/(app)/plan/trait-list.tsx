@@ -33,7 +33,6 @@ export function TraitList({ kind, traits, removed = [] }: { kind: Approach; trai
         <span aria-hidden className={cx("h-2.5 w-2.5 rounded-full", dot[kind])} />
         <h3 className="font-semibold">{label.plural}</h3>
       </div>
-      <p className="mt-0.5 text-sm text-muted">{label.question}</p>
 
       {traits.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">

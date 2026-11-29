@@ -52,10 +52,6 @@ export default async function SituationPage({ params, searchParams }: PageProps<
 
       <SectionTitle>Möjliga handlingar</SectionTitle>
       <Card>
-        <p className="mb-3 text-sm text-muted">
-          Exempel som kan inspirera – inte facit. Ofta finns det flera bra lösningar, och det bästa valet beror på
-          situationen.
-        </p>
         <ul className="grid gap-2">
           {situation.examples.map((e) => (
             <li key={e} className="flex gap-2">

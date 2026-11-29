@@ -15,6 +15,7 @@ export function ReflectiveTextarea({
   area,
   label,
   hint,
+  optional,
   defaultValue,
   placeholder,
   rows = 3,
@@ -26,6 +27,7 @@ export function ReflectiveTextarea({
   area?: string | null;
   label?: React.ReactNode;
   hint?: React.ReactNode;
+  optional?: boolean;
   defaultValue?: string | null;
   placeholder?: string;
   rows?: number;
@@ -50,7 +52,7 @@ export function ReflectiveTextarea({
   return (
     <div>
       {label && (
-        <Label htmlFor={id} hint={hint}>
+        <Label htmlFor={id} hint={hint} optional={optional}>
           {label}
         </Label>
       )}

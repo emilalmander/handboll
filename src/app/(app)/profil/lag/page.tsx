@@ -24,7 +24,6 @@ export default async function MyTeamsPage({ searchParams }: PageProps<"/profil/l
       <PageHeader
         back={{ href: "/profil", label: "Profil" }}
         title="Mina lag"
-        subtitle="Gå med i ditt lag med tränarens kod. Du väljer själv vad tränaren ser – och kan ändra det när som helst."
       />
 
       {joined && (

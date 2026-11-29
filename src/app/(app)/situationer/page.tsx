@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
   categoryColor,
-  CATEGORIES,
   SITUATIONS,
   categoriesForSide,
   getCategory,
@@ -14,7 +13,6 @@ import {
   type Side,
 } from "@/content/situationer";
 import { PlusIcon, SparkIcon } from "@/components/icons";
-import { situationPositionText } from "@/components/situation-meta";
 import { ButtonLink, EmptyState, ListLink, PageHeader, cx } from "@/components/ui";
 import { playerContext, requireProfile } from "@/lib/auth";
 import { getCustomSituations } from "@/lib/data/activity";
@@ -65,11 +63,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
 
   return (
     <>
-      <PageHeader
-        eyebrow="Situationsbank"
-        title="Situationer"
-        subtitle="Hitta något att utveckla. Exemplen är inspiration – inte facit."
-      />
+      <PageHeader title="Situationer" />
 
       {valj === "fokus" && (
         <p className="mb-5 rounded-2xl border border-lime/30 bg-lime-soft px-4 py-3 text-sm">
@@ -83,7 +77,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
       {!q && !valj && (
         <section aria-label="Inspiration" className="mb-6">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky">
-            <SparkIcon className="h-4 w-4" /> Inspiration för dig idag
+            <SparkIcon className="h-4 w-4" /> Inspiration
           </p>
           <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {inspiration.map((s) => (
@@ -97,7 +91,6 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
                   {getCategory(s.category)?.label}
                 </p>
                 <p className="mt-1 font-semibold leading-snug">{s.title}</p>
-                <p className="mt-2 line-clamp-2 text-sm text-muted">{s.questions[0]}</p>
               </Link>
             ))}
           </div>
@@ -163,7 +156,6 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
           {customs.length === 0 ? (
             <EmptyState
               title="Inga egna situationer än"
-              text="Har du en situation som du vill utveckla men som inte finns i banken? Formulera den själv."
             />
           ) : (
             customs
@@ -183,7 +175,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         <EmptyState
           title="Inga situationer hittades"
           text={
-            showAll || q ? "Prova ett annat sökord." : "Det finns inga situationer för dina positioner här. Prova att visa alla."
+            showAll || q ? "Prova ett annat sökord." : undefined
           }
           action={
             !showAll ? (
@@ -197,18 +189,16 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         <div className="grid gap-7">
           {groups.map(({ category, items }) => (
             <section key={category.key}>
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide">
+              <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide">
                 <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: categoryColor(category.key) }} />
                 {category.label}
               </h2>
-              <p className="mb-2 text-sm text-muted">{category.description}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {items.map((s) => (
                   <ListLink
                     key={s.slug}
                     href={detailHref(s.slug)}
                     title={s.title}
-                    meta={situationPositionText(s)}
                     tint={categoryColor(category.key)}
                   />
                 ))}
@@ -218,9 +208,6 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         </div>
       )}
 
-      <p className="mt-10 text-center text-xs text-faint">
-        {SITUATIONS.length} situationer i {CATEGORIES.length} kategorier.
-      </p>
     </>
   );
 }

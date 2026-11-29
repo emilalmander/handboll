@@ -71,7 +71,7 @@ export function FocusForm({
       </fieldset>
 
       <div>
-        <Label htmlFor="title" hint="En kort rubrik som du känner igen.">
+        <Label htmlFor="title">
           Rubrik
         </Label>
         <Input id="title" name="title" maxLength={120} defaultValue={defaults.title} placeholder="T.ex. Aktivt fotarbete som 2:a" />
@@ -137,7 +137,6 @@ export function FocusForm({
         prompt="focus-what"
         area={area || null}
         label="VAD vill du utveckla?"
-        hint="Beskriv med egna ord."
         placeholder="Jag vill…"
         error={state.fieldErrors?.what}
       />
@@ -146,7 +145,6 @@ export function FocusForm({
         prompt="focus-how"
         area={area || null}
         label="HUR ska du agera?"
-        hint="Vad gör du konkret i situationen?"
         placeholder="När … ska jag …"
         error={state.fieldErrors?.how}
       />
@@ -155,13 +153,12 @@ export function FocusForm({
         prompt="focus-why"
         area={area || null}
         label="VARFÖR är det viktigt?"
-        hint="Och vad behöver du förstå?"
         placeholder="Det är viktigt eftersom…"
         error={state.fieldErrors?.why}
       />
 
       <div>
-        <Label htmlFor="review_on" hint="Frivilligt. Du får en påminnelse att stämma av.">
+        <Label htmlFor="review_on" optional>
           När vill du utvärdera?
         </Label>
         <Input id="review_on" name="review_on" type="date" min={minReviewDate} />

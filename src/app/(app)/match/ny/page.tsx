@@ -13,7 +13,7 @@ export default function NewMatchPage() {
 
   return (
     <>
-      <PageHeader back={{ href: "/match", label: "Matcher" }} crumb="Ny match" eyebrow="Match" title="Ny match" />
+      <PageHeader back={{ href: "/match", label: "Matcher" }} crumb="Ny match" title="Ny match" />
       <form onSubmit={onSubmit} className="grid gap-6" noValidate>
         <div>
           <Label htmlFor="opponent">Motståndare</Label>

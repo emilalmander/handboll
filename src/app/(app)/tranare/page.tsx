@@ -17,11 +17,7 @@ export default async function CoachPage({ searchParams }: PageProps<"/tranare">)
 
   return (
     <>
-      <PageHeader
-        eyebrow="Tränare"
-        title="Mina lag"
-        subtitle="Se hur det går för spelarna – det som de själva valt att dela med dig."
-      />
+      <PageHeader title="Mina lag" />
       {raderad && (
         <div className="mb-5">
           <FormMessage success="Gruppen är raderad." />

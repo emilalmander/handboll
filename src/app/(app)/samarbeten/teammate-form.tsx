@@ -86,7 +86,7 @@ export function TeammateForm({ defaults = {} }: { defaults?: Defaults }) {
       <FieldError>{state.fieldErrors?.shirt_number ?? state.fieldErrors?.name}</FieldError>
 
       <div>
-        <Label hint="Frivilligt.">Position i anfall</Label>
+        <Label optional>Position i anfall</Label>
         <Chips
           name="position"
           value={position}
@@ -96,7 +96,7 @@ export function TeammateForm({ defaults = {} }: { defaults?: Defaults }) {
       </div>
 
       <div>
-        <Label hint="Frivilligt.">Spelhand</Label>
+        <Label optional>Spelhand</Label>
         <Chips
           name="handedness"
           value={hand}
@@ -109,10 +109,10 @@ export function TeammateForm({ defaults = {} }: { defaults?: Defaults }) {
       </div>
 
       <div>
-        <Label htmlFor="role" hint="Vad utmärker spelaren? T.ex. genombrottsspelare, skytt, snabb i kontringar.">
+        <Label htmlFor="role" optional>
           Typ av spelare
         </Label>
-        <Input id="role" name="role" maxLength={80} defaultValue={defaults.role ?? ""} />
+        <Input id="role" name="role" maxLength={80} defaultValue={defaults.role ?? ""} placeholder="T.ex. genombrottsspelare, skytt" />
         <FieldError>{state.fieldErrors?.role}</FieldError>
       </div>
 
@@ -121,7 +121,7 @@ export function TeammateForm({ defaults = {} }: { defaults?: Defaults }) {
           <div>
             <Label
               htmlFor="plays"
-              hint="Ett per rad – du kan klistra in en lista. Du kan också lägga till fler senare."
+              hint="Ett per rad."
             >
               Samarbeten med den här spelaren
             </Label>

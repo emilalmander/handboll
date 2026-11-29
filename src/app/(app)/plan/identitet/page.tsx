@@ -22,14 +22,13 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
   if (alla) {
     return (
       <>
-        <PageHeader back={{ href: "/plan", label: "Plan" }} crumb="Spelidentitet" eyebrow="Spelidentitet" title="Vem vill du vara?" />
+        <PageHeader back={{ href: "/plan", label: "Plan" }} crumb="Spelidentitet" title="Vem vill du vara?" />
         <form action={saveIdentityAll} className="grid gap-8">
           {IDENTITY_QUESTIONS.map((q) => (
             <ReflectiveTextarea
               key={q.key}
               name={q.key}
               label={q.question}
-              hint={q.hint}
               prompt="identity"
               rows={3}
               defaultValue={identity?.[q.key]}
@@ -52,7 +51,7 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
   if (single) {
     return (
       <>
-        <PageHeader back={{ href: "/plan", label: "Plan" }} crumb="Spelidentitet" eyebrow="Spelidentitet" title="Ändra svar" />
+        <PageHeader back={{ href: "/plan", label: "Plan" }} crumb="Spelidentitet" title="Ändra svar" />
         <form action={saveIdentityAnswer} className="grid gap-6">
           <input type="hidden" name="key" value={single.key} />
           <input type="hidden" name="next" value="/plan?identitet=sparad" />
@@ -85,7 +84,7 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
 
   return (
     <>
-      <PageHeader back={{ href: "/plan", label: "Plan" }} crumb={`Spelidentitet · steg ${step} av ${TOTAL}`} eyebrow={`Spelidentitet · ${step} av ${TOTAL}`} title="Vem vill du vara?" />
+      <PageHeader back={{ href: "/plan", label: "Plan" }} crumb={`Spelidentitet · steg ${step} av ${TOTAL}`} title="Vem vill du vara?" />
 
       <ol className="mb-8 flex gap-1.5" aria-hidden>
         {Array.from({ length: TOTAL }, (_, i) => (

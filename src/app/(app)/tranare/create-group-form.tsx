@@ -10,7 +10,7 @@ export function CreateGroupForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <div>
-        <Label htmlFor="group-name" hint="T.ex. lagets namn och åldersklass.">
+        <Label htmlFor="group-name">
           Gruppens namn
         </Label>
         <Input id="group-name" name="name" maxLength={40} placeholder="T.ex. F13 Lugi" autoComplete="off" data-required />

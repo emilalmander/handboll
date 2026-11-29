@@ -82,8 +82,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
           className="glass mb-3 flex items-center justify-between gap-3 rounded-2xl border !border-ember/30 !bg-ember-soft px-4 py-3 text-sm"
         >
           <span>
-            Vill du reflektera över matchen mot <span className="font-semibold">{unreflected.opponent}</span>?{" "}
-            <span className="text-muted">Frivilligt.</span>
+            Reflektera över matchen mot <span className="font-semibold">{unreflected.opponent}</span>?
           </span>
           <ArrowRightIcon className="h-4 w-4 shrink-0 text-ember" />
         </Link>
@@ -170,7 +169,6 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
       ) : (
         <EmptyState
           title="Vad vill du utveckla?"
-          text="Välj ett huvudfokus – gärna med utgångspunkt i det du redan är bra på."
           action={<ButtonLink href="/plan/fokus/ny?niva=main">Välj huvudfokus</ButtonLink>}
         />
       )}
@@ -197,21 +195,14 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
             {week.items.map((item) => (
               <li key={item.id} className="flex gap-3">
                 <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-lime" />
-                <span>
-                  <span className="font-semibold">{item.title}</span>
-                  {item.how && <span className="block text-sm text-muted">{item.how}</span>}
-                </span>
+                <span className="font-semibold">{item.title}</span>
               </li>
             ))}
           </ul>
-          {week.intention && <p className="mt-4 border-t border-line pt-3 text-sm text-muted">{week.intention}</p>}
         </Card>
       ) : (
         <Card className="flex items-center justify-between gap-4">
-          <div>
-            <p className="font-semibold">Ingen veckoplan än</p>
-            <p className="text-sm text-muted">Två minuter – välj en riktning.</p>
-          </div>
+          <p className="font-semibold">Ingen veckoplan än</p>
           <ButtonLink href="/vecka" size="sm">
             Planera
           </ButtonLink>
@@ -223,8 +214,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
           href="/plan/identitet"
           className="glass mt-6 block rounded-[var(--radius-card)] border border-dashed !border-line-strong p-5 transition hover:!border-lime"
         >
-          <p className="font-semibold">Vilken spelare vill du vara?</p>
-          <p className="mt-1 text-sm text-muted">Fyll i din spelidentitet i små steg – när det passar dig. →</p>
+          <p className="font-semibold">Vilken spelare vill du vara? →</p>
         </Link>
       )}
           </>

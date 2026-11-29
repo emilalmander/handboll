@@ -28,7 +28,6 @@ export function SituationActions({
   return (
     <Card className="!border-lime/30">
       <h2 className="font-display text-xl font-bold uppercase">Mitt fokus</h2>
-      <p className="mt-1 text-sm text-muted">Hur vill du agera i den här situationen? Formulera det med egna ord.</p>
       <form className="mt-4 grid gap-4">
         <input type="hidden" name="title" value={title} />
         <input type="hidden" name="focus_title" value={title} />

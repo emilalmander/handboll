@@ -29,7 +29,7 @@ export function ProfileForm({ profile }: { profile: ProfileDefaults }) {
         <FieldError>{state.fieldErrors?.display_name}</FieldError>
       </div>
       <div>
-        <Label htmlFor="birth_year" hint="Frivilligt.">
+        <Label htmlFor="birth_year" optional>
           Födelseår
         </Label>
         <Select id="birth_year" name="birth_year" defaultValue={profile.birth_year ?? ""}>
@@ -56,7 +56,7 @@ export function ProfileForm({ profile }: { profile: ProfileDefaults }) {
         <FieldError>{state.fieldErrors?.attack_positions}</FieldError>
       </div>
       <div>
-        <Label hint="Oberoende av anfallet.">Positioner i försvar</Label>
+        <Label>Positioner i försvar</Label>
         <PositionsPicker
           name="defense"
           options={DEFENSE_POSITIONS}
@@ -77,7 +77,7 @@ export function NameForm({ displayName }: { displayName: string }) {
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <div>
-        <Label htmlFor="display_name" hint="Syns inte för spelarna – de ser gruppens namn.">
+        <Label htmlFor="display_name" hint="Syns inte för spelarna.">
           Namn
         </Label>
         <Input id="display_name" name="display_name" defaultValue={displayName} maxLength={60} />

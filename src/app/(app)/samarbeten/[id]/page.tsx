@@ -87,13 +87,12 @@ export default async function TeammatePage({ params, searchParams }: PageProps<"
 
       {sp.ny && (
         <div className="mb-5">
-          <FormMessage success="Medspelaren är tillagd. Testa samarbetena på träning och match – och logga hur det går." />
+          <FormMessage success="Medspelaren är tillagd." />
         </div>
       )}
 
       {active && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">Var testar du?</p>
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <ContextToggle current={context} hrefFor={ctxHref} />
         </div>
       )}
@@ -106,7 +105,6 @@ export default async function TeammatePage({ params, searchParams }: PageProps<"
                 <SectionTitle>
                   {PLAY_STATUS[status].label} <span className="text-faint">({plays.length})</span>
                 </SectionTitle>
-                <p className="-mt-1 mb-3 text-sm text-muted">{PLAY_STATUS[status].hint}</p>
                 <div className="grid gap-3">
                   {plays.map((p) => (
                     <PlayCard key={p.id} play={p} context={context} teammateLabel={title} />

@@ -21,17 +21,17 @@ export function AddPlayForm({ teammateId }: { teammateId: string }) {
       <input type="hidden" name="teammate_id" value={teammateId} />
       <input type="hidden" name="status" value={status} />
       <div>
-        <Label htmlFor="names" hint="Flera på en gång? Skriv med komma emellan: Wanne, Aranäs.">
+        <Label htmlFor="names">
           Vad heter samarbetet?
         </Label>
-        <Input id="names" name="names" maxLength={400} placeholder="T.ex. Wanne" autoComplete="off" data-required />
+        <Input id="names" name="names" maxLength={400} placeholder="T.ex. Wanne – eller flera: Wanne, Aranäs" autoComplete="off" data-required />
         <FieldError>{state.fieldErrors?.names}</FieldError>
       </div>
       <div>
-        <Label htmlFor="note" hint="Frivilligt. Vad gör du? Vad är signalen?">
+        <Label htmlFor="note" optional>
           Anteckning
         </Label>
-        <Textarea id="note" name="note" rows={2} />
+        <Textarea id="note" name="note" rows={2} placeholder="Vad gör du? Vad är signalen?" />
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Status">
         {(

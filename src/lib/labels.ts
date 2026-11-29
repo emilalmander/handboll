@@ -44,19 +44,19 @@ export const TRAIT_LABELS: Record<Approach, { title: string; plural: string; que
     title: "Styrka",
     plural: "Styrkor",
     question: "Vad är du bra på?",
-    placeholder: "T.ex. skott från distans, läsa spelet, kommunikation",
+    placeholder: "Vad är du bra på?",
   },
   opportunity: {
     title: "Möjlighet",
     plural: "Möjligheter",
     question: "Vad skulle du kunna bli bättre på – eller använda mer?",
-    placeholder: "T.ex. använda skotthotet för att skapa genombrott",
+    placeholder: "Vad kan du bli bättre på?",
   },
   limitation: {
     title: "Begränsning",
     plural: "Begränsningar",
     question: "Vad hindrar dig just nu?",
-    placeholder: "T.ex. fotarbete i sidled i försvaret",
+    placeholder: "Vad hindrar dig just nu?",
   },
 };
 

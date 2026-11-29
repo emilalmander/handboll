@@ -62,10 +62,7 @@ export default async function TrainingSessionPage({ params, searchParams }: Page
           className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-sky/30 bg-sky-soft px-4 py-3 text-sm"
         >
           <span>
-            Samarbete med <span className="font-semibold">{teammateTitle(play.teammate)}</span>.{" "}
-            <span className="text-muted">
-              {done ? "Utvärderingen är sparad som ett försök." : "När du utvärderar sparas det som ett försök."}
-            </span>
+            Samarbete med <span className="font-semibold">{teammateTitle(play.teammate)}</span>
           </span>
           <span aria-hidden className="text-sky">
             →
@@ -73,11 +70,6 @@ export default async function TrainingSessionPage({ params, searchParams }: Page
         </Link>
       )}
 
-      {!done && (
-        <p className="mt-3 text-sm text-muted">
-          Du kan stänga sidan när du vill. Ditt fokus finns kvar under Träning tills du har utvärderat.
-        </p>
-      )}
 
       {questions.length > 0 && (
         <>
@@ -98,7 +90,7 @@ export default async function TrainingSessionPage({ params, searchParams }: Page
       {situation && (
         <details className="group mt-3 rounded-2xl border border-line bg-surface">
           <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-muted">
-            Möjliga handlingar (inspiration) <span className="float-right group-open:rotate-180">⌄</span>
+            Möjliga handlingar <span className="float-right group-open:rotate-180">⌄</span>
           </summary>
           <ul className="grid gap-1.5 border-t border-line px-4 py-3 text-sm">
             {situation.examples.map((e) => (

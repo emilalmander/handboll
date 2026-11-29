@@ -16,10 +16,10 @@ export function EditPlayForm({ id, name, note }: { id: string; name: string; not
         <FieldError>{state.fieldErrors?.name}</FieldError>
       </div>
       <div>
-        <Label htmlFor={`note-${id}`} hint="Vad gör du? Vad är signalen? Vad ska du tänka på?">
+        <Label htmlFor={`note-${id}`}>
           Anteckning
         </Label>
-        <Textarea id={`note-${id}`} name="note" rows={3} defaultValue={note ?? ""} />
+        <Textarea id={`note-${id}`} name="note" rows={3} defaultValue={note ?? ""} placeholder="Vad gör du? Vad är signalen?" />
       </div>
       <FormMessage error={state.error} success={state.ok ? state.message : null} />
       <SubmitButton pending={pending} variant="secondary" size="sm" className="justify-self-start">

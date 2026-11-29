@@ -21,9 +21,7 @@ export default async function MatchesPage() {
     <>
       <ActivityTabs active="match" />
       <PageHeader
-        eyebrow="Match"
         title="Matcher"
-        subtitle="Förbered dig med din egen matchplan – och reflektera efteråt om du vill."
         action={
           <ButtonLink href="/match/ny" variant="match" size="sm" aria-label="Ny match">
             <PlusIcon className="h-4 w-4" /> Ny
@@ -35,7 +33,6 @@ export default async function MatchesPage() {
       {upcoming.length === 0 ? (
         <EmptyState
           title="Ingen kommande match"
-          text="Lägg in nästa match och gör din egen matchplan utifrån lagets genomgång."
           action={
             <ButtonLink href="/match/ny" variant="match">
               Lägg in match

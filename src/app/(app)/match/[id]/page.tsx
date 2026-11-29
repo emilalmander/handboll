@@ -76,7 +76,6 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
           ) : (
             <>
               <p className="font-semibold">Vill du reflektera över matchen?</p>
-              <p className="mt-1 text-sm text-muted">Helt frivilligt. Fyra korta frågor.</p>
               <ButtonLink href={`/match/${match.id}/reflektion`} variant="match" size="sm" className="mt-3">
                 Gör matchreflektion
               </ButtonLink>
@@ -84,12 +83,6 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
           )}
         </Card>
       )}
-
-      <h2 className="font-display text-2xl font-bold uppercase">Min matchplan</h2>
-      <p className="mt-1 text-sm text-muted">
-        Välj själv ut det viktigaste från lagets matchgenomgång. Att avgöra vad som är viktigt för just dig är en del av
-        din utveckling.
-      </p>
 
       <SectionTitle>Mitt fokus</SectionTitle>
       <Card>
@@ -116,15 +109,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
           href="/samarbeten/ny"
           className="glass flex items-center justify-between gap-3 rounded-2xl border border-dashed !border-line-strong px-4 py-3.5 text-sm"
         >
-          <span>
-            <span className="font-semibold">Bygg upp dina samarbeten</span>
-            <span className="block text-muted">Vilka spelstarter kör du med vilken medspelare?</span>
-          </span>
+          <span className="font-semibold">Lägg till samarbeten</span>
           <span aria-hidden>→</span>
         </Link>
       ) : (
         <>
-          <p className="-mt-1 mb-3 text-sm text-muted">Det som funkar och det du testar – tryck för att logga hur det gick.</p>
           <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {teammates.map((t) => (
               <li key={t.id}>
@@ -162,10 +151,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
               className="glass group rounded-[var(--radius-card)] border"
             >
               <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{cat.label}</span>
-                  <span className="block text-sm text-muted">{cat.hint}</span>
-                </span>
+                <span className="min-w-0 flex-1 font-semibold">{cat.label}</span>
                 {items.length > 0 && <Badge tone="ember">{items.length}</Badge>}
                 <span aria-hidden className="text-muted group-open:rotate-180">
                   ⌄
@@ -212,7 +198,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
                     })}
                   </ul>
                 )}
-                <NoteAdder matchId={match.id} category={cat.key} plays={plays} />
+                <NoteAdder matchId={match.id} category={cat.key} plays={plays} startOpen={items.length === 0} />
               </div>
             </details>
           );

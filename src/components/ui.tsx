@@ -170,10 +170,23 @@ export function EmptyState({
 }
 
 // ------------------------------------------------------------------ Formulär
-export function Label({ htmlFor, children, hint }: { htmlFor?: string; children: ReactNode; hint?: ReactNode }) {
+// Hjälptext bara när den säger något som inte syns i fältet (krav, vem som ser
+// det). "Frivilligt" visas som en liten etikett i stället för en egen rad.
+export function Label({
+  htmlFor,
+  children,
+  hint,
+  optional,
+}: {
+  htmlFor?: string;
+  children: ReactNode;
+  hint?: ReactNode;
+  optional?: boolean;
+}) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block">
       <span className="text-[15px] font-semibold">{children}</span>
+      {optional && <span className="ml-1.5 text-xs font-normal text-faint">frivilligt</span>}
       {hint && <span className="mt-0.5 block text-sm font-normal text-muted">{hint}</span>}
     </label>
   );

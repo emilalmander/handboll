@@ -86,7 +86,7 @@ export function OnboardingWizard({ defaults }: { defaults: Defaults }) {
           <FieldError>{state.fieldErrors?.display_name}</FieldError>
         </div>
         <div>
-          <Label htmlFor="birth_year" hint="Frivilligt. Vi sparar bara året.">
+          <Label htmlFor="birth_year" optional>
             Födelseår
           </Label>
           <Select id="birth_year" name="birth_year" defaultValue={defaults.birth_year ?? ""}>
@@ -99,7 +99,7 @@ export function OnboardingWizard({ defaults }: { defaults: Defaults }) {
           </Select>
         </div>
         <div>
-          <Label hint="Spelhanden påverkar vilka situationer som är relevanta, till exempel för högernior.">
+          <Label>
             Spelhand
           </Label>
           <HandednessPicker defaultValue={defaults.handedness} />

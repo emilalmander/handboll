@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionForm } from "@/components/use-action-form";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldError, FormMessage, Label, Select, Textarea } from "@/components/ui";
 import { addMatchNote, updateMatchFocus } from "@/lib/actions/activity";
@@ -23,7 +23,7 @@ export function MatchFocusForm({
       <input type="hidden" name="id" value={matchId} />
       {focusOptions.length > 0 && (
         <div>
-          <Label htmlFor="focus_area_id">Koppla till ett fokusområde</Label>
+          <Label htmlFor="focus_area_id">Fokusområde</Label>
           <Select id="focus_area_id" name="focus_area_id" defaultValue={focusAreaId ?? ""}>
             <option value="">Inget särskilt</option>
             {focusOptions.map((f) => (
@@ -35,9 +35,7 @@ export function MatchFocusForm({
         </div>
       )}
       <div>
-        <Label htmlFor="my_focus" hint="Vad vill du själv fokusera på i matchen?">
-          Mitt fokus i matchen
-        </Label>
+        <Label htmlFor="my_focus">Mitt fokus i matchen</Label>
         <Textarea id="my_focus" name="my_focus" rows={2} defaultValue={myFocus ?? ""} />
       </div>
       <FormMessage error={state.error} success={state.message} />
@@ -52,11 +50,14 @@ export function NoteAdder({
   matchId,
   category,
   plays,
+  startOpen,
 }: {
   matchId: string;
   category: string;
   plays: { id: string; title: string }[];
+  startOpen: boolean;
 }) {
+  const [open, setOpen] = useState(startOpen);
   const [state, onSubmit, pending] = useActionForm(addMatchNote, {});
   const formRef = useRef<HTMLFormElement>(null);
   const isPlay = category === "our_plays";
@@ -64,6 +65,19 @@ export function NoteAdder({
   useEffect(() => {
     if (state.ok) formRef.current?.reset();
   }, [state]);
+
+  // Finns det redan anteckningar ligger formuläret bakom en liten knapp.
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="justify-self-start rounded-xl px-1 text-sm font-semibold text-muted hover:text-text"
+      >
+        + {isPlay ? "Spelstart" : "Anteckning"}
+      </button>
+    );
+  }
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="grid gap-2">
@@ -76,6 +90,7 @@ export function NoteAdder({
             maxLength={80}
             placeholder="Spelstartens namn, t.ex. ”Blå”"
             aria-label="Spelstartens namn"
+            autoFocus={!startOpen}
             data-required
             className="h-11 w-full rounded-2xl border border-line bg-surface-2 px-4 placeholder:text-faint focus:border-ember focus:outline-none"
           />
@@ -88,6 +103,7 @@ export function NoteAdder({
         maxLength={2000}
         placeholder={isPlay ? "Vad ska den skapa? Vad är din roll?" : "Skriv en anteckning…"}
         aria-label="Anteckning"
+        autoFocus={!startOpen && !isPlay}
         data-required={!isPlay || undefined}
         className="w-full rounded-2xl border border-line bg-surface-2 px-4 py-2.5 placeholder:text-faint focus:border-ember focus:outline-none"
       />

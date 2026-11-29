@@ -97,7 +97,7 @@ function FinishForm({ session, onCancel }: { session: Session; onCancel?: () => 
         name="reflection"
         prompt="training-reflection"
         label="Vad märkte du?"
-        hint="Frivilligt. Svara kort, utveckla eller hoppa över."
+        optional
         defaultValue={session.reflection}
         rows={3}
       />

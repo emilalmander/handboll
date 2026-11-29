@@ -8,7 +8,7 @@ import { requireProfile } from "@/lib/auth";
 import { getCoachGroup, getGroupOverview, getOpenFeedback } from "@/lib/data/lag";
 import { relativeDay } from "@/lib/dates";
 import { AREAS, type Area } from "@/lib/labels";
-import { activityText, isActiveThisWeek, NEVER_SHARED, type OverviewRow } from "@/lib/lag";
+import { activityText, isActiveThisWeek, type OverviewRow } from "@/lib/lag";
 import { InviteCode } from "./invite-card";
 import { RenameGroupForm } from "./rename-group-form";
 
@@ -32,7 +32,6 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/tr
       <PageHeader
         back={{ href: "/tranare", label: "Mina lag" }}
         crumb={group.name}
-        eyebrow="Tränare"
         title={group.name}
         subtitle={
           players.length === 0
@@ -95,8 +94,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/tr
           <Card className="grid gap-4">
             <InviteCode code={group.invite_code} groupName={group.name} />
             <p className="text-sm text-muted">
-              Spelaren skriver in koden under <strong className="text-text">Profil → Mina lag</strong> och väljer själv
-              vad du får se. {NEVER_SHARED}
+              Spelaren skriver in koden under <strong className="text-text">Profil → Mina lag</strong>.
             </p>
             <form action={regenerateInviteCode}>
               <input type="hidden" name="id" value={id} />

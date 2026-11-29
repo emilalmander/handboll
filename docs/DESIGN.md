@@ -142,6 +142,26 @@ Väljaren är tillfällig. Ta bort `src/components/view-switcher.tsx`, `<ViewSwi
 - **Situationsbanken:** varje kategori har en diskret egen färg (kant och ton i glaset) så att listan går att
   skumma.
 
+## Lite text
+
+Varje sida ska gå att skumma. Det som står på skärmen ska man kunna trycka på eller läsa som sitt eget innehåll –
+inte förklaringar om hur appen fungerar.
+
+- **Sidhuvud:** bara rubrik. Ingen ingress. Överrubrik bara när den bär information (datum på match och träning).
+  På sidor med flikar (Plan, Veckan, Historik) är rubriken dold för ögat (`sr-only`) – fliken säger redan var man är.
+- **Sektioner:** ingen förklaringsrad under rubriken.
+- **Fält:** etikett + platshållare. Frågan eller exemplet ligger i platshållaren. "Frivilligt" är en liten etikett
+  vid rubriken (`<Label optional>`), inte en egen rad. Hjälptext (`hint`) bara för krav eller vem som ser något
+  ("Minst 8 tecken", "Syns inte för spelarna").
+- **Kort:** ingen upprepad etikett ("Samarbete · Testar") när sektionen redan säger det.
+- **Långa listor:** visa tre, resten bakom "Visa n till" (träningsväljaren). Korta val som chips
+  ("Alltid möjligt").
+- **Formulär som upprepas:** i matchplanen ligger "lägg till" bakom en liten knapp ("+ Anteckning") när kategorin
+  redan har innehåll.
+- **Tomma lägen:** en rubrik och en knapp. Högst en kort rad text.
+- **Inget dubbelt:** samma information visas inte på två ställen på en sida (veckan visas under Veckan och på Hem –
+  inte på Plan).
+
 ## Checklista för en ny sida
 
 1. Undersida? Ge `PageHeader` en `back` (och gärna `crumb`).
@@ -150,3 +170,4 @@ Väljaren är tillfällig. Ta bort `src/components/view-switcher.tsx`, `<ViewSwi
 4. Listor med korta rader: `grid gap-2 sm:grid-cols-2`.
 5. Ytor: `Card` / `ListLink` / `glass` – inte egna bakgrundsfärger.
 6. Kontrollera i 390 px (mobil), 820 px (platta) och 1440 px (dator) – ingen horisontell scroll.
+7. Läs sidan högt: kan någon rad tas bort utan att något går förlorat? Ta bort den (se "Lite text").

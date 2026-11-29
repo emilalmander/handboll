@@ -44,7 +44,6 @@ export default async function NewFocusPage({ searchParams }: PageProps<"/plan/fo
         crumb="Nytt fokus"
         eyebrow={level === "main" ? "Huvudfokus" : "Kompletterande fokus"}
         title="Vad vill du utveckla?"
-        subtitle="Du bestämmer. Appen hjälper dig att göra det konkret."
       />
 
       {!source && (

@@ -46,7 +46,7 @@ export function JoinGroupForm({ defaultCode, defaultName }: { defaultCode: strin
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <div>
-        <Label htmlFor="code" hint="Du får koden av din tränare, t.ex. ABCD-EF23.">
+        <Label htmlFor="code" hint="Du får den av din tränare.">
           Kod
         </Label>
         <Input
@@ -63,7 +63,7 @@ export function JoinGroupForm({ defaultCode, defaultName }: { defaultCode: strin
         <FieldError>{state.fieldErrors?.code}</FieldError>
       </div>
       <div>
-        <Label htmlFor="member_name" hint="Så här visas du för tränaren, t.ex. förnamn och nummer.">
+        <Label htmlFor="member_name" hint="Så visas du för tränaren.">
           Ditt namn i gruppen
         </Label>
         <Input id="member_name" name="member_name" defaultValue={defaultName} maxLength={40} />
@@ -101,7 +101,7 @@ export function FeedbackForm({ groupId }: { groupId: string }) {
     <form onSubmit={onSubmit} className="grid gap-3" noValidate>
       <input type="hidden" name="group_id" value={groupId} />
       <div>
-        <Label htmlFor={`msg-${groupId}`} hint="Frivilligt. Vad vill du prata om?">
+        <Label htmlFor={`msg-${groupId}`} optional>
           Jag vill ha återkoppling
         </Label>
         <Textarea id={`msg-${groupId}`} name="message" rows={2} maxLength={300} />

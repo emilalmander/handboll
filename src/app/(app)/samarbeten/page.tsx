@@ -75,9 +75,7 @@ export default async function TeamPlaysPage({ searchParams }: PageProps<"/samarb
   return (
     <>
       <PageHeader
-        eyebrow="Minnesbank"
         title="Samarbeten"
-        subtitle="Testa på träning och match. Behåll det som funkar – ta bort det som inte gör det."
         action={
           teammates.length > 0 && (
             <ButtonLink href="/samarbeten/ny" size="sm" className="shrink-0">
@@ -95,13 +93,8 @@ export default async function TeamPlaysPage({ searchParams }: PageProps<"/samarb
 
       {teammates.length === 0 ? (
         <EmptyState
-          title="Bygg upp dina samarbeten"
-          text={
-            <>
-              Lägg till en medspelare och de samarbeten ni kör – eller vill testa. Till exempel{" "}
-              <span className="text-text">#6 – Wanne, Aranäs, Hjarup</span>.
-            </>
-          }
+          title="Inga samarbeten än"
+          text="T.ex. #6 – Wanne, Aranäs, Hjarup."
           action={
             <ButtonLink href="/samarbeten/ny">
               <PlusIcon className="h-4 w-4" /> Lägg till medspelare

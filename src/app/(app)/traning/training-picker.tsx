@@ -27,10 +27,13 @@ export type PickOption = {
 const GROUP_LABEL: Record<PickOption["group"], string> = {
   week: "Veckans fokus",
   focus: "Dina fokusområden",
-  play: "Samarbeten att testa",
-  situation: "Passar dagens träning",
-  always: "Alltid möjligt – oavsett övning",
+  play: "Samarbeten",
+  situation: "Förslag",
+  always: "Alltid möjligt",
 };
+
+// Långa listor visar de första tre – resten bakom "Visa fler".
+const SHOW = 3;
 
 function matches(o: PickOption, tags: string[]): boolean {
   if (tags.length === 0 || tags.includes("other") || tags.includes("game")) return true;
@@ -48,6 +51,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
   const [chosen, setChosen] = useState<PickOption | null>(null);
   const [own, setOwn] = useState("");
   const [intention, setIntention] = useState("");
+  const [expanded, setExpanded] = useState<string[]>([]);
 
   const grouped = useMemo(() => {
     const groups: { group: PickOption["group"]; items: PickOption[] }[] = [];
@@ -108,9 +112,8 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
           <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">{chosen.title}</p>
         </div>
         <div>
-          <label htmlFor="intention" className="mb-1.5 block">
-            <span className="text-[15px] font-semibold">Hur vill du agera idag?</span>
-            <span className="mt-0.5 block text-sm text-muted">Gör det konkret – vad är signalen och vad gör du då?</span>
+          <label htmlFor="intention" className="mb-1.5 block text-[15px] font-semibold">
+            Hur vill du agera idag?
           </label>
           <Textarea
             id="intention"
@@ -137,9 +140,8 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
   return (
     <div className="grid gap-7">
       <section>
-        <h2 className="font-semibold">Vad innehåller träningen idag?</h2>
-        <p className="text-sm text-muted">Frivilligt – hjälper dig att hitta något som passar.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">Vad tränar ni idag?</h2>
+        <div className="flex flex-wrap gap-2">
           {Object.entries(TRAINING_CONTENT).map(([key, label]) => {
             const on = tags.includes(key);
             return (
@@ -149,7 +151,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
                 aria-pressed={on}
                 onClick={() => toggleTag(key)}
                 className={cx(
-                  "rounded-full border px-4 py-2 text-sm font-semibold transition",
+                  "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition",
                   on ? "btn-lime border-lime" : "btn-glass !border-line text-muted hover:text-text",
                 )}
               >
@@ -160,35 +162,75 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
         </div>
       </section>
 
-      {grouped.map(({ group, items }) => (
-        <section key={group}>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">{GROUP_LABEL[group]}</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {items.map((o) => {
-              const fits = tags.length > 0 && matches(o, tags) && group !== "always";
-              return (
-                <li key={o.key}>
+      {grouped.map(({ group, items }) => {
+        const open = expanded.includes(group);
+        const shown = open ? items : items.slice(0, SHOW);
+        const more = items.length - shown.length;
+        return (
+          <section key={group}>
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">{GROUP_LABEL[group]}</h2>
+            {group === "always" ? (
+              <div className="flex flex-wrap gap-2">
+                {shown.map((o) => (
                   <button
+                    key={o.key}
                     type="button"
                     onClick={() => choose(o)}
-                    className="glass flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition hover:-translate-y-px hover:!border-lime/60"
+                    className="btn-glass rounded-full border !border-line px-3.5 py-2 text-sm font-semibold transition hover:!border-lime/60"
                   >
-                    <span className="min-w-0 flex-1">
-                      {o.subtitle && <span className="block text-[11px] font-semibold uppercase tracking-wider text-faint">{o.subtitle}</span>}
-                      <span className="block font-semibold leading-snug">{o.title}</span>
-                    </span>
-                    {fits && (
-                      <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-[11px] font-semibold text-lime">
-                        Passar idag
-                      </span>
-                    )}
+                    {o.title}
                   </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+                ))}
+                {more > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((e) => [...e, group])}
+                    className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:text-text"
+                  >
+                    +{more} till
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  {shown.map((o) => {
+                    const fits = tags.length > 0 && matches(o, tags);
+                    return (
+                      <li key={o.key}>
+                        <button
+                          type="button"
+                          onClick={() => choose(o)}
+                          className="glass flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition hover:-translate-y-px hover:!border-lime/60"
+                        >
+                          <span className="min-w-0 flex-1">
+                            {o.subtitle && <span className="block text-[11px] font-semibold uppercase tracking-wider text-faint">{o.subtitle}</span>}
+                            <span className="block font-semibold leading-snug">{o.title}</span>
+                          </span>
+                          {fits && (
+                            <span className="shrink-0 rounded-full bg-lime-soft px-2 py-0.5 text-[11px] font-semibold text-lime">
+                              Passar idag
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {more > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((e) => [...e, group])}
+                    className="mt-2 text-sm font-semibold text-muted hover:text-text"
+                  >
+                    Visa {more} till
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        );
+      })}
 
       <section>
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">Något annat</h2>
