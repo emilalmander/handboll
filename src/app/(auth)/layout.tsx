@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Link href="/" aria-label="Till startsidan">
         <Logo />
       </Link>
-      <div className="mt-12 flex-1">{children}</div>
+      <div className="mt-12 flex-1 sm:flex-none sm:rounded-[28px] sm:border sm:p-8 sm:glass">{children}</div>
     </main>
   );
 }

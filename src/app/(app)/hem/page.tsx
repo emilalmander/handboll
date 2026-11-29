@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FocusBadges, MainFocusCard } from "@/components/focus";
 import { ArrowRightIcon, MatchIcon, TrainingIcon } from "@/components/icons";
 import { NudgeCard } from "@/components/nudge-card";
-import { ButtonLink, Card, EmptyState, FormMessage, SectionTitle } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, FormMessage, SectionTitle, TwoCol } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import {
   getDismissals,
@@ -41,7 +41,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
     <>
       <section className="mb-6">
         <p className="text-sm text-muted first-letter:uppercase">{formatDateLong(today)}</p>
-        <h1 className="mt-1 font-display text-[40px] font-extrabold uppercase leading-[0.95]">
+        <h1 className="mt-1 font-display text-[40px] font-extrabold uppercase leading-[0.95] drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)] lg:text-[52px]">
           {greeting()}, {profile.display_name || "spelare"}
         </h1>
       </section>
@@ -52,11 +52,14 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
         </div>
       )}
 
+      <TwoCol
+        main={
+          <>
       {/* ------------------------------------------------ Träning & Match */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <Link
           href={open ? `/traning/${open.id}` : "/traning"}
-          className="group relative flex min-h-40 flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-lime p-4 text-lime-ink transition hover:brightness-105 active:scale-[0.99]"
+          className="tile-3d tile-lime group flex min-h-40 flex-col justify-between rounded-[var(--radius-card)] p-4 transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.99] sm:min-h-48 sm:p-5"
         >
           <TrainingIcon className="h-8 w-8" />
           <div>
@@ -69,7 +72,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
         </Link>
         <Link
           href={nextMatch ? `/match/${nextMatch.id}` : "/match"}
-          className="group relative flex min-h-40 flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-ember p-4 text-ember-ink transition hover:brightness-105 active:scale-[0.99]"
+          className="tile-3d tile-ember group flex min-h-40 flex-col justify-between rounded-[var(--radius-card)] p-4 transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.99] sm:min-h-48 sm:p-5"
         >
           <MatchIcon className="h-8 w-8" />
           <div>
@@ -85,7 +88,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
       {showReflectPrompt && (
         <Link
           href={`/match/${unreflected.id}/reflektion`}
-          className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-ember/30 bg-ember-soft px-4 py-3 text-sm"
+          className="glass mt-3 flex items-center justify-between gap-3 rounded-2xl border !border-ember/30 !bg-ember-soft px-4 py-3 text-sm"
         >
           <span>
             Vill du reflektera över matchen mot <span className="font-semibold">{unreflected.opponent}</span>?{" "}
@@ -118,7 +121,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
             <Link
               key={f.id}
               href={`/plan/fokus/${f.id}`}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition hover:border-line-strong"
+              className="glass flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition hover:!border-line-strong"
             >
               <span className="min-w-0 truncate font-semibold">{f.title}</span>
               <FocusBadges focus={{ area: f.area, approach: null }} />
@@ -133,6 +136,10 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
         />
       )}
 
+          </>
+        }
+        side={
+          <>
       {/* ------------------------------------------------ Veckan */}
       <SectionTitle
         action={
@@ -175,12 +182,15 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
       {identityProgress(identity) === 0 && (
         <Link
           href="/plan/identitet"
-          className="mt-6 block rounded-[var(--radius-card)] border border-dashed border-line-strong p-5 transition hover:border-lime"
+          className="glass mt-6 block rounded-[var(--radius-card)] border border-dashed !border-line-strong p-5 transition hover:!border-lime"
         >
           <p className="font-semibold">Vilken spelare vill du vara?</p>
           <p className="mt-1 text-sm text-muted">Fyll i din spelidentitet i små steg – när det passar dig. →</p>
         </Link>
       )}
+          </>
+        }
+      />
     </>
   );
 }

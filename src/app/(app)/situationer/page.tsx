@@ -83,12 +83,12 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky">
             <SparkIcon className="h-4 w-4" /> Inspiration för dig idag
           </p>
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+          <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {inspiration.map((s) => (
               <Link
                 key={s.slug}
                 href={detailHref(s.slug)}
-                className="w-64 shrink-0 snap-start rounded-[var(--radius-card)] border border-line bg-gradient-to-b from-surface-2 to-surface p-4 transition hover:border-line-strong"
+                className="glass w-64 shrink-0 snap-start rounded-[var(--radius-card)] border p-4 transition hover:-translate-y-0.5 hover:!border-line-strong md:w-auto"
               >
                 <p className="text-xs text-faint">{getCategory(s.category)?.label}</p>
                 <p className="mt-1 font-semibold leading-snug">{s.title}</p>
@@ -112,11 +112,11 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
           name="q"
           defaultValue={q}
           placeholder="Sök, t.ex. kliver, linjespelare, kontring"
-          className="h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 placeholder:text-faint focus:border-lime focus:outline-none"
+          className="h-12 w-full rounded-2xl border border-line-strong bg-[#050a16]/50 px-4 shadow-[inset_0_2px_6px_rgba(0,0,0,0.25)] backdrop-blur-xl placeholder:text-faint focus:border-lime focus:outline-none"
         />
       </form>
 
-      <nav aria-label="Kategorier" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Kategorier" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -124,7 +124,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
             aria-current={t.key === tab.key ? "page" : undefined}
             className={cx(
               "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition",
-              t.key === tab.key ? "border-lime bg-lime text-lime-ink" : "border-line bg-surface text-muted hover:text-text",
+              t.key === tab.key ? "btn-lime border-lime" : "btn-glass !border-line text-muted hover:text-text",
             )}
           >
             {t.label}
@@ -193,7 +193,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
             <section key={category.key}>
               <h2 className="font-display text-lg font-bold uppercase tracking-wide">{category.label}</h2>
               <p className="mb-2 text-sm text-muted">{category.description}</p>
-              <div className="grid gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {items.map((s) => (
                   <ListLink key={s.slug} href={detailHref(s.slug)} title={s.title} meta={situationPositionText(s)} />
                 ))}

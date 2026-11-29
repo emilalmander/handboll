@@ -26,7 +26,7 @@ export function SituationActions({
   chooseForFocus?: boolean;
 }) {
   return (
-    <Card className="mt-8 border-lime/30">
+    <Card className="!border-lime/30">
       <h2 className="font-display text-xl font-bold uppercase">Mitt fokus</h2>
       <p className="mt-1 text-sm text-muted">Hur vill du agera i den här situationen? Formulera det med egna ord.</p>
       <form className="mt-4 grid gap-4">
@@ -47,14 +47,14 @@ export function SituationActions({
             Utgå från den här situationen
           </ButtonLink>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             <SubmitButton formAction={quickStartTraining} pendingText="Startar…">
               Använd på träningen idag
             </SubmitButton>
             <SubmitButton formAction={addSituationToWeek} variant="secondary" pendingText="Lägger till…">
               Lägg i veckans fokus
             </SubmitButton>
-            <ButtonLink href={focusHref} variant="ghost" className="sm:col-span-2">
+            <ButtonLink href={focusHref} variant="ghost" className="sm:col-span-2 lg:col-span-1">
               Gör till långsiktigt fokus →
             </ButtonLink>
           </div>

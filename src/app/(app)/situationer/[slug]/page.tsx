@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCategory, getSituation, isRelevantFor } from "@/content/situationer";
 import { SituationActions } from "@/components/situation-actions";
 import { SituationBadges, situationPositionText } from "@/components/situation-meta";
-import { Card, PageHeader, SectionTitle } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { playerContext, requireProfile } from "@/lib/auth";
 import { areaForCategory } from "@/lib/labels";
 
@@ -29,6 +29,9 @@ export default async function SituationPage({ params, searchParams }: PageProps<
         crumb={getCategory(situation.category)?.label}
         title={situation.title}
       />
+      <TwoCol
+        main={
+          <>
       <SituationBadges situation={situation} />
       <p className="mt-3 text-sm text-muted">
         {situationPositionText(situation)}
@@ -40,7 +43,7 @@ export default async function SituationPage({ params, searchParams }: PageProps<
       <SectionTitle>Fundera på</SectionTitle>
       <ol className="grid gap-2">
         {situation.questions.map((q, i) => (
-          <li key={q} className="flex gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+          <li key={q} className="glass flex gap-3 rounded-2xl border px-4 py-3">
             <span className="font-display text-xl font-bold text-lime">{i + 1}</span>
             <span className="pt-0.5">{q}</span>
           </li>
@@ -62,13 +65,17 @@ export default async function SituationPage({ params, searchParams }: PageProps<
           ))}
         </ul>
       </Card>
-
+          </>
+        }
+        side={
       <SituationActions
         title={situation.title}
         slug={situation.slug}
         area={areaForCategory(situation.category)}
         focusHref={`/plan/fokus/ny?situation=${situation.slug}${niva ? `&niva=${niva}` : ""}`}
         chooseForFocus={valj}
+      />
+        }
       />
     </>
   );

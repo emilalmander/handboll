@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getCategory } from "@/content/situationer";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SituationActions } from "@/components/situation-actions";
-import { Badge, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, Narrow, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { deleteCustomSituation } from "@/lib/actions/activity";
 import { requireProfile } from "@/lib/auth";
 import { getCustomSituation } from "@/lib/data/activity";
@@ -22,7 +22,7 @@ export default async function CustomSituationPage({ params, searchParams }: Page
 
   if (redigera) {
     return (
-      <>
+      <Narrow>
         <PageHeader back={{ href: `/situationer/egen/${s.id}`, label: s.title }} crumb="Redigera" title="Redigera situation" />
         <CustomSituationForm defaults={s} />
         <form action={deleteCustomSituation} className="mt-6">
@@ -31,7 +31,7 @@ export default async function CustomSituationPage({ params, searchParams }: Page
             Radera situationen
           </ConfirmButton>
         </form>
-      </>
+      </Narrow>
     );
   }
 
@@ -47,6 +47,9 @@ export default async function CustomSituationPage({ params, searchParams }: Page
           </Link>
         }
       />
+      <TwoCol
+        main={
+          <>
       <div className="flex flex-wrap gap-1.5">
         <Badge tone="lime">Egen</Badge>
         <Badge>{getCategory(s.category)?.label ?? s.category}</Badge>
@@ -57,7 +60,7 @@ export default async function CustomSituationPage({ params, searchParams }: Page
           <SectionTitle>Mina frågor</SectionTitle>
           <ol className="grid gap-2">
             {s.questions.map((q, i) => (
-              <li key={`${i}-${q}`} className="flex gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+              <li key={`${i}-${q}`} className="glass flex gap-3 rounded-2xl border px-4 py-3">
                 <span className="font-display text-xl font-bold text-lime">{i + 1}</span>
                 <span className="pt-0.5">{q}</span>
               </li>
@@ -65,12 +68,17 @@ export default async function CustomSituationPage({ params, searchParams }: Page
           </ol>
         </>
       )}
+          </>
+        }
+        side={
       <SituationActions
         title={s.title}
         customId={s.id}
         area={areaForCategory(s.category)}
         defaultFocus={s.my_focus}
         focusHref={`/plan/fokus/ny?egen=${s.id}`}
+      />
+        }
       />
     </>
   );

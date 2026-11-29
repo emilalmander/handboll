@@ -22,7 +22,7 @@ Det här repot innehåller **etapp 1 – den första fungerande spelarversionen*
 8. [Antaganden](#antaganden)
 9. [Kvar till etapp 2 och 3](#kvar-till-etapp-2-och-3)
 
-Teknisk fördjupning: [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md).
+Teknisk fördjupning: [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md). Design och layout för mobil, surfplatta och dator: [docs/DESIGN.md](docs/DESIGN.md).
 
 ---
 

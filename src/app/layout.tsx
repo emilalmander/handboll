@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { Scene } from "@/components/scene";
 import { ServiceWorker } from "@/components/service-worker";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070b14",
+  themeColor: "#04070f",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -39,8 +40,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="sv" className={`${inter.variable} ${barlow.variable} h-full antialiased`}>
-      <body className="court-bg min-h-full">
-        {children}
+      <body className="min-h-full">
+        <Scene />
+        <div className="relative z-[1] min-h-dvh">{children}</div>
         <ServiceWorker />
       </body>
     </html>

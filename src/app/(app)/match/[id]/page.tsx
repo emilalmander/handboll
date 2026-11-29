@@ -50,8 +50,9 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
         </div>
       )}
 
+      <div className="lg:max-w-3xl">
       {(played || reflection) && (
-        <Card className="mb-6 border-ember/30">
+        <Card className="mb-6 !border-ember/30">
           {reflection ? (
             <>
               <p className="text-xs font-semibold uppercase tracking-wider text-ember">Matchreflektion</p>
@@ -92,16 +93,17 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
           myFocus={match.my_focus}
         />
       </Card>
+      </div>
 
       <SectionTitle>Anteckningar</SectionTitle>
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
         {NOTE_CATEGORIES.map((cat) => {
           const items = notes.filter((n) => n.category === cat.key);
           return (
             <details
               key={cat.key}
               open={items.length > 0 || OPEN_BY_DEFAULT.has(cat.key)}
-              className="group rounded-[var(--radius-card)] border border-line bg-surface"
+              className="glass group rounded-[var(--radius-card)] border"
             >
               <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
                 <span className="min-w-0 flex-1">

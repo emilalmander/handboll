@@ -41,7 +41,7 @@ export default async function MatchesPage() {
           }
         />
       ) : (
-        <div className="grid gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           {upcoming.map((m) => (
             <ListLink
               key={m.id}
@@ -58,7 +58,7 @@ export default async function MatchesPage() {
       {played.length > 0 && (
         <>
           <SectionTitle>Spelade</SectionTitle>
-          <div className="grid gap-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             {played.map((m) => (
               <ListLink
                 key={m.id}

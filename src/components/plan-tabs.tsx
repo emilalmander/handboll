@@ -9,7 +9,7 @@ const TABS = [
 
 export function PlanTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   return (
-    <nav aria-label="Planens delar" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
+    <nav aria-label="Planens delar" className="glass mb-6 grid grid-cols-3 gap-1 rounded-2xl border p-1 lg:max-w-md">
       {TABS.map((t) => (
         <Link
           key={t.key}

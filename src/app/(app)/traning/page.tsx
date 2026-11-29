@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategory, getSituation, pickInspiration, situationsFor } from "@/content/situationer";
 import { NudgeCard } from "@/components/nudge-card";
-import { Badge, ButtonLink, FormMessage, ListLink, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, ButtonLink, FormMessage, ListLink, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { playerContext, requireProfile } from "@/lib/auth";
 import { getDismissals, getOpenSessionToday, getRecentSessions, getWeekPlan } from "@/lib/data/activity";
 import { getActiveFocus } from "@/lib/data/plan";
@@ -109,67 +109,74 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
         </div>
       )}
 
-      {open ? (
-        <Link
-          href={`/traning/${open.id}`}
-          className="mb-8 block rounded-[var(--radius-card)] border border-lime/40 bg-lime-soft p-5 transition hover:brightness-110"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Pågående träning</p>
-          <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">{open.focus_title}</p>
-          {open.intention && <p className="mt-1 text-sm text-muted">{open.intention}</p>}
-          <p className="mt-3 text-sm font-semibold">Efter träningen: hur gick det? →</p>
-        </Link>
-      ) : (
-        <p className="mb-6 border-l-2 border-lime pl-4 text-[15px] leading-relaxed text-muted">
-          Du kan inte alltid styra vilka situationer som uppstår. Men du kan påverka hur du väljer att delta, tänka och
-          agera.
-        </p>
-      )}
-
-      {nudge && (
-        <div className="mb-8">
-          <NudgeCard nudge={nudge} />
-        </div>
-      )}
-
-      {!open && <TrainingPicker options={options} />}
-
-      {open && (
-        <ButtonLink href={`/traning/${open.id}`} size="lg" className="w-full">
-          Öppna dagens fokus
-        </ButtonLink>
-      )}
-
-      {history.length > 0 && (
-        <>
-          <SectionTitle
-            action={
-              <Link href="/historik?visa=traning" className="text-sm font-semibold text-muted hover:text-text">
-                Alla
+      <TwoCol
+        main={
+          <>
+            {open ? (
+              <Link
+                href={`/traning/${open.id}`}
+                className="glass mb-8 block rounded-[var(--radius-card)] border !border-lime/40 !bg-lime-soft p-5 transition hover:brightness-110"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Pågående träning</p>
+                <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">{open.focus_title}</p>
+                {open.intention && <p className="mt-1 text-sm text-muted">{open.intention}</p>}
+                <p className="mt-3 text-sm font-semibold">Efter träningen: hur gick det? →</p>
               </Link>
-            }
-          >
-            Senaste träningarna
-          </SectionTitle>
-          <div className="grid gap-2">
-            {history.map((s) => (
-              <ListLink
-                key={s.id}
-                href={`/traning/${s.id}`}
-                title={s.focus_title}
-                meta={relativeDay(s.session_date, today)}
-                trailing={
-                  s.outcome ? (
-                    <Badge tone={OUTCOMES[s.outcome as Outcome].tone}>{OUTCOMES[s.outcome as Outcome].label}</Badge>
-                  ) : (
-                    <Badge>Ej reflekterad</Badge>
-                  )
+            ) : (
+              <p className="mb-6 border-l-2 border-lime pl-4 text-[15px] leading-relaxed text-muted">
+                Du kan inte alltid styra vilka situationer som uppstår. Men du kan påverka hur du väljer att delta,
+                tänka och agera.
+              </p>
+            )}
+
+            {nudge && (
+              <div className="mb-8">
+                <NudgeCard nudge={nudge} />
+              </div>
+            )}
+
+            {!open && <TrainingPicker options={options} />}
+
+            {open && (
+              <ButtonLink href={`/traning/${open.id}`} size="lg" className="w-full">
+                Öppna dagens fokus
+              </ButtonLink>
+            )}
+          </>
+        }
+        side={
+          history.length > 0 && (
+            <>
+              <SectionTitle
+                action={
+                  <Link href="/historik?visa=traning" className="text-sm font-semibold text-muted hover:text-text">
+                    Alla
+                  </Link>
                 }
-              />
-            ))}
-          </div>
-        </>
-      )}
+              >
+                Senaste träningarna
+              </SectionTitle>
+              <div className="grid gap-2">
+                {history.map((s) => (
+                  <ListLink
+                    key={s.id}
+                    href={`/traning/${s.id}`}
+                    title={s.focus_title}
+                    meta={relativeDay(s.session_date, today)}
+                    trailing={
+                      s.outcome ? (
+                        <Badge tone={OUTCOMES[s.outcome as Outcome].tone}>{OUTCOMES[s.outcome as Outcome].label}</Badge>
+                      ) : (
+                        <Badge>Ej reflekterad</Badge>
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </>
+          )
+        }
+      />
     </>
   );
 }

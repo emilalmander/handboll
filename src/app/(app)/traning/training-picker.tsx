@@ -97,7 +97,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
         <input type="hidden" name="situation_slug" value={chosen.situation_slug ?? ""} />
         <input type="hidden" name="custom_situation_id" value={chosen.custom_situation_id ?? ""} />
 
-        <div className="rounded-[var(--radius-card)] border border-lime/40 bg-lime-soft p-5">
+        <div className="glass rounded-[var(--radius-card)] border !border-lime/40 !bg-lime-soft p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Mitt fokus idag</p>
           <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">{chosen.title}</p>
         </div>
@@ -144,7 +144,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
                 onClick={() => toggleTag(key)}
                 className={cx(
                   "rounded-full border px-4 py-2 text-sm font-semibold transition",
-                  on ? "border-lime bg-lime text-lime-ink" : "border-line bg-surface-2 text-muted hover:text-text",
+                  on ? "btn-lime border-lime" : "btn-glass !border-line text-muted hover:text-text",
                 )}
               >
                 {label}
@@ -157,7 +157,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
       {grouped.map(({ group, items }) => (
         <section key={group}>
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-faint">{GROUP_LABEL[group]}</h2>
-          <ul className="grid gap-2">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {items.map((o) => {
               const fits = tags.length > 0 && matches(o, tags) && group !== "always";
               return (
@@ -165,7 +165,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
                   <button
                     type="button"
                     onClick={() => choose(o)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left transition hover:border-lime/60 hover:bg-surface-2"
+                    className="glass flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition hover:-translate-y-px hover:!border-lime/60"
                   >
                     <span className="min-w-0 flex-1">
                       {o.subtitle && <span className="block text-[11px] font-semibold uppercase tracking-wider text-faint">{o.subtitle}</span>}

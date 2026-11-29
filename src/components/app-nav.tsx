@@ -2,10 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BankIcon, HomeIcon, MatchIcon, PlanIcon, TrainingIcon } from "./icons";
+import type { ComponentType, SVGProps } from "react";
+import { BankIcon, HistoryIcon, HomeIcon, MatchIcon, PlanIcon, TrainingIcon } from "./icons";
+import { Logo } from "./logo";
 import { cx } from "./ui";
 
-const ITEMS = [
+type Item = {
+  href: string;
+  label: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  match: string[];
+};
+
+/** Huvudmenyn – samma fem mål på alla skärmstorlekar. */
+const ITEMS: Item[] = [
   { href: "/hem", label: "Hem", Icon: HomeIcon, match: ["/hem"] },
   { href: "/traning", label: "Träning", Icon: TrainingIcon, match: ["/traning"] },
   { href: "/match", label: "Match", Icon: MatchIcon, match: ["/match"] },
@@ -17,14 +27,18 @@ function isActive(pathname: string, prefixes: string[]) {
   return prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
+/**
+ * Mobil och surfplatta: en flytande glas-pill längst ner (tummens zon).
+ * Döljs på dator där sidomenyn tar över.
+ */
 export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Huvudmeny"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-lg md:hidden"
+      className="glass fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 z-40 w-[min(560px,calc(100%-20px))] -translate-x-1/2 rounded-[26px] border !border-line-strong p-1.5 lg:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <ul className="grid grid-cols-5 gap-1">
         {ITEMS.map(({ href, label, Icon, match }) => {
           const active = isActive(pathname, match);
           const accent = href === "/match" ? "text-ember" : "text-lime";
@@ -34,12 +48,14 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition",
-                  active ? accent : "text-faint hover:text-muted",
+                  "flex flex-col items-center gap-0.5 rounded-[20px] py-2 text-[11px] font-semibold transition",
+                  active
+                    ? cx(accent, "bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]")
+                    : "text-faint hover:text-muted",
                 )}
               >
                 <Icon className="h-6 w-6" />
-                {label}
+                <span className="max-w-full truncate px-0.5">{label}</span>
               </Link>
             </li>
           );
@@ -49,27 +65,66 @@ export function BottomNav() {
   );
 }
 
-export function TopNavLinks() {
+const SIDE_ITEMS: Item[] = [
+  ...ITEMS.map((it) => (it.href === "/plan" ? { ...it, match: ["/plan", "/vecka"] } : it)),
+  { href: "/historik", label: "Historik", Icon: HistoryIcon, match: ["/historik"] },
+];
+
+/** Dator (≥ 1024 px): fast glas-sidomeny till vänster. */
+export function SideNav({ name, initial }: { name: string; initial: string }) {
   const pathname = usePathname();
+  const profileActive = isActive(pathname, ["/profil"]);
   return (
-    <ul className="hidden items-center gap-1 md:flex">
-      {ITEMS.map(({ href, label, match }) => {
-        const active = isActive(pathname, match);
-        return (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cx(
-                "rounded-xl px-3 py-2 text-sm font-semibold transition",
-                active ? "bg-surface-2 text-text" : "text-muted hover:text-text",
-              )}
-            >
-              {label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <aside
+      aria-label="Sidomeny"
+      className="glass fixed bottom-3.5 left-3.5 top-3.5 z-40 hidden w-[236px] flex-col rounded-[26px] border !border-line-strong p-3 lg:flex"
+    >
+      <Link href="/hem" aria-label="GAMEPLAN – hem" className="mb-5 px-2.5 pt-2">
+        <Logo />
+      </Link>
+      <nav aria-label="Huvudmeny">
+        <ul className="grid gap-1">
+          {SIDE_ITEMS.map(({ href, label, Icon, match }) => {
+            const active = isActive(pathname, match);
+            const accent = href === "/match" ? "text-ember" : "text-lime";
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px] font-semibold transition",
+                    active
+                      ? "bg-white/10 text-text shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]"
+                      : "text-muted hover:bg-white/5 hover:text-text",
+                  )}
+                >
+                  <Icon className={cx("h-5 w-5", active ? accent : "text-faint")} />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="mt-auto border-t border-line pt-3">
+        <Link
+          href="/profil"
+          aria-current={profileActive ? "page" : undefined}
+          className={cx(
+            "flex items-center gap-3 rounded-2xl px-2.5 py-2 transition",
+            profileActive ? "bg-white/10" : "hover:bg-white/5",
+          )}
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line-strong bg-surface-2 text-sm font-bold">
+            {initial}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{name}</span>
+            <span className="block text-xs text-faint">Profil och data</span>
+          </span>
+        </Link>
+      </div>
+    </aside>
   );
 }

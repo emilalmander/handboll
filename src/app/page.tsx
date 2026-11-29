@@ -35,7 +35,7 @@ export default function LandingPage() {
             ["Upptäck vad du kan bli bättre på", "Hitta nya möjligheter i ditt spel."],
             ["Bygg bort det som begränsar dig", "Ta itu med det som håller dig tillbaka."],
           ].map(([title, text], i) => (
-            <li key={title} className="flex items-start gap-4 rounded-2xl border border-line bg-surface/70 p-4">
+            <li key={title} className="glass flex items-start gap-4 rounded-2xl border p-4">
               <span className="font-display text-2xl font-extrabold text-lime">{i + 1}</span>
               <span>
                 <span className="block font-semibold">{title}</span>

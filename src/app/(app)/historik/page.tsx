@@ -157,7 +157,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/historik
         </Card>
       )}
 
-      <nav aria-label="Filtrera" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label="Filtrera" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         {FILTERS.map((f) => (
           <Link
             key={f.key}
@@ -165,7 +165,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/historik
             aria-current={f.key === filter ? "page" : undefined}
             className={cx(
               "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition",
-              f.key === filter ? "border-lime bg-lime text-lime-ink" : "border-line bg-surface text-muted hover:text-text",
+              f.key === filter ? "btn-lime border-lime" : "btn-glass !border-line text-muted hover:text-text",
             )}
           >
             {f.label}

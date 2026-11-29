@@ -10,22 +10,22 @@ type Variant = "primary" | "match" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
-  primary: "bg-lime text-lime-ink hover:brightness-110 active:brightness-95",
-  match: "bg-ember text-ember-ink hover:brightness-110 active:brightness-95",
-  secondary: "bg-surface-2 text-text border border-line hover:bg-surface-3",
-  ghost: "text-muted hover:text-text hover:bg-surface-2",
+  primary: "btn-lime hover:brightness-105",
+  match: "btn-ember hover:brightness-105",
+  secondary: "btn-glass text-text hover:bg-surface-2",
+  ghost: "text-muted hover:text-text hover:bg-white/5",
   danger: "bg-danger-soft text-danger border border-danger/40 hover:bg-danger/20",
 };
 
 const sizeClass: Record<Size, string> = {
   sm: "h-9 px-3 text-sm rounded-xl",
-  md: "h-11 px-4 text-[15px] rounded-2xl",
-  lg: "h-14 px-6 text-base rounded-2xl",
+  md: "h-11 px-[18px] text-[15px] rounded-[15px]",
+  lg: "h-14 px-6 text-base rounded-[17px]",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string) {
   return cx(
-    "inline-flex items-center justify-center gap-2 font-semibold transition select-none",
+    "inline-flex items-center justify-center gap-2 font-semibold transition select-none active:translate-y-px active:scale-[0.99]",
     "disabled:opacity-50 disabled:pointer-events-none",
     variantClass[variant],
     sizeClass[size],
@@ -54,7 +54,7 @@ export function ButtonLink({
 // ------------------------------------------------------------------ Layout
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div className={cx("rounded-[var(--radius-card)] border border-line bg-surface p-5", className)} {...props} />
+    <div className={cx("glass rounded-[var(--radius-card)] border p-5", className)} {...props} />
   );
 }
 
@@ -84,11 +84,11 @@ export function PageHeader({
       {back && (
         <nav
           aria-label="Du är här"
-          className="sticky top-14 z-20 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur-lg"
+          className="glass-bar sticky top-14 z-20 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line px-4 py-2 sm:-mx-6 sm:px-6 lg:top-3.5 lg:mx-0 lg:-mt-[18px] lg:mb-7 lg:rounded-2xl lg:border lg:px-2.5 lg:shadow-2xl lg:shadow-black/40"
         >
           <Link
             href={back.href}
-            className="inline-flex h-10 max-w-[55%] shrink-0 items-center gap-1 rounded-xl border border-line-strong bg-surface-2 pl-2 pr-3.5 text-[15px] font-semibold transition hover:bg-surface-3"
+            className="btn-glass inline-flex h-10 max-w-[55%] shrink-0 items-center gap-1 rounded-[13px] pl-2 pr-3.5 text-[15px] font-semibold transition hover:bg-surface-2"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-5 w-5 shrink-0">
               <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -103,13 +103,13 @@ export function PageHeader({
           )}
         </nav>
       )}
-      <header className="mb-6">
+      <header className="mb-6 lg:mb-8">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && (
             <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-lime">{eyebrow}</p>
           )}
-          <h1 className="font-display text-[34px] font-bold uppercase leading-[0.95] tracking-tight">
+          <h1 className="font-display text-[36px] font-bold uppercase leading-[0.95] tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)] lg:text-[44px]">
             {title}
           </h1>
           {subtitle && <p className="mt-2 text-[15px] text-muted">{subtitle}</p>}
@@ -118,6 +118,27 @@ export function PageHeader({
       </div>
     </header>
     </>
+  );
+}
+
+/**
+ * Formulär och läsflöden: hålls smala (max 768 px) även på stora skärmar så att
+ * raderna inte blir för långa. Används av route-layouter, se docs/DESIGN.md.
+ */
+export function Narrow({ children }: { children: ReactNode }) {
+  return <div className="mx-auto w-full max-w-3xl">{children}</div>;
+}
+
+/**
+ * Översiktssidor: en kolumn på mobil och surfplatta, två kolumner på dator
+ * (huvudinnehåll till vänster, stödinnehåll till höger). Se docs/DESIGN.md.
+ */
+export function TwoCol({ main, side }: { main: ReactNode; side: ReactNode }) {
+  return (
+    <div className="lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="min-w-0">{main}</div>
+      <div className="mt-8 min-w-0 lg:mt-0">{side}</div>
+    </div>
   );
 }
 
@@ -140,7 +161,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-dashed border-line-strong p-6 text-center">
+    <div className="glass rounded-[var(--radius-card)] border border-dashed !border-line-strong p-6 text-center">
       <p className="font-semibold">{title}</p>
       {text && <p className="mt-1 text-sm text-muted">{text}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -159,7 +180,7 @@ export function Label({ htmlFor, children, hint }: { htmlFor?: string; children:
 }
 
 const inputBase =
-  "w-full rounded-2xl border border-line bg-surface-2 px-4 text-text placeholder:text-faint " +
+  "w-full rounded-2xl border border-line-strong bg-[#050a16]/50 px-4 text-text placeholder:text-faint shadow-[inset_0_2px_6px_rgba(0,0,0,0.25)] " +
   "focus:border-lime focus:outline-none focus:ring-2 focus:ring-lime/30 transition";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -247,7 +268,7 @@ export function ListLink({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 transition hover:border-line-strong hover:bg-surface-2"
+      className="glass flex items-center gap-3 rounded-[18px] border px-4 py-3.5 transition hover:-translate-y-px hover:!border-line-strong"
     >
       {leading}
       <div className="min-w-0 flex-1">

@@ -1,0 +1,117 @@
+# GAMEPLAN – design och layout per enhet
+
+Det här dokumentet beskriver hur gränssnittet ska se ut och bete sig på **mobil**, **surfplatta** och **dator**,
+och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följa samma mönster.
+
+## Grundidéer
+
+1. **Mobil först.** Appen används oftast i omklädningsrummet eller på väg till träningen. Allt ska gå att göra
+   med en tumme.
+2. **Du ska alltid veta var du är.** Varje undersida har en "Du är här"-rad med en stor tillbaka-knapp som följer
+   med när man scrollar. Huvudmenyn visar vilken del man är i.
+3. **Det finns alltid en väg ut.** Varje formulär har både en sparaknapp och "Avbryt"/"Stäng". Inget flöde kräver
+   att man sparar för att komma vidare.
+4. **Lugn yta, tydliga val.** Mörk, djup bakgrund. Innehåll på halvgenomskinligt glas. Färgen används för det
+   man ska göra: lime = träning och primära val, orange = match.
+
+## Brytpunkter
+
+| Enhet                                 | Bredd       | Tailwind       |
+| ------------------------------------- | ----------- | -------------- |
+| Mobil                                 | < 640 px    | (standard)     |
+| Stor mobil / liten platta             | 640–767 px  | `sm:`          |
+| Surfplatta stående (t.ex. iPad 820 px) | 768–1023 px | `md:`          |
+| Dator och surfplatta liggande         | ≥ 1024 px   | `lg:` (`xl:`)  |
+
+## Mobil (< 640 px)
+
+- **Toppbar** (glas): logga till vänster, profilknapp (initial) till höger.
+- **Huvudmeny**: flytande glas-pill längst ner med fem mål – Hem, Träning, Match, Plan, Situationer. Aktivt mål
+  får färg (lime, eller orange för Match) och en ljus bakgrund. Ligger ovanför iPhone-hemindikatorn
+  (`safe-area-inset-bottom`).
+- **Innehåll**: en kolumn, 16 px marginal, max 576 px.
+- **"Du är här"-rad**: klistrar under toppbaren, går kant i kant. Stor tillbaka-knapp (min. 40 px hög) + sidans namn.
+- **Åtgärdsdocka**: på sidor där något pågår (dagens träning) ligger knapparna "Utvärdera" och "Stäng" i en
+  glasdocka som klistrar ovanför bottenmenyn.
+- **Horisontella listor** (inspiration, kategorier, filter) scrollar i sidled och går ut till skärmkanten.
+- Knappar i formulär: två i bredd (t.ex. "Spara" + "Avbryt"), stora (56 px).
+
+## Surfplatta (640–1023 px)
+
+- **Samma navigation som mobil** (toppbar + flytande bottenmeny). Plattan hålls ofta i händerna och
+  bottenmenyn är nära tummarna.
+- **Innehåll**: upp till 840 px brett, 24 px marginal.
+- **Listor blir två kolumner**: situationer, matcher, träningsval.
+- **Inspirationskort** visas som tre kort i rad (från 768 px) i stället för sidledsscroll.
+- **Formulär och läsflöden** (dagens träning, utvärdering, nytt fokus, matchreflektion, veckans fokus,
+  historik, profil) hålls smala: max 768 px.
+- **Inloggning/konto**: formuläret ligger på ett glaskort.
+
+## Dator (≥ 1024 px) – även iPad liggande
+
+- **Sidomeny** (glas) fast till vänster, 236 px: logga, Hem, Träning, Match, Plan, Situationer, Historik och
+  längst ner profil med namn. Toppbaren och bottenmenyn döljs.
+- **Innehåll**: upp till 1120 px brett, till höger om sidomenyn.
+- **"Du är här"-rad**: flytande, rundad glasremsa högst upp i innehållet (klistrar vid scroll).
+- **Översiktssidor får två kolumner** (`TwoCol`, ca 60/40):
+
+  | Sida            | Vänster (huvud)                              | Höger (stöd)                    |
+  | --------------- | -------------------------------------------- | ------------------------------- |
+  | Hem             | Träning/Match-korten, påminnelser, mitt fokus | Veckans fokus, spelidentitet    |
+  | Plan            | Spelidentitet, styrkor/möjligheter/begränsningar | Långsiktigt fokus, veckan    |
+  | Träning         | Välj dagens fokus / pågående träning         | Senaste träningarna             |
+  | Situation       | Beskrivning, frågor, möjliga handlingar      | "Mitt fokus" och snabbval       |
+  | Match (detalj)  | Matchplan och fokus (max 768 px), därefter anteckningar i två kolumner |      |
+
+- **Formulär och läsflöden** hålls smala (max 768 px) och centreras – långa rader är svåra att läsa.
+
+## Glastemat
+
+Definieras i `src/app/globals.css`.
+
+| Byggsten           | Användning                                                                 |
+| ------------------ | -------------------------------------------------------------------------- |
+| `Scene`            | Fast bakgrund: djupblå gradient, tre färgljus (lime, himmel, glöd) och en handbollsplan i perspektiv som golv. `src/components/scene.tsx` |
+| `glass`            | Kort, listrader, menyer: halvgenomskinlig yta, `backdrop-filter: blur(22px) saturate(165%)`, ljuskant upptill, mjuk skugga under. |
+| `glass-bar`        | Toppbar och "Du är här"-rad: mörkare glas utan skugga.                     |
+| `btn-lime` / `btn-ember` | Primärknappar med djup: gradient, ljus överkant, mörk underkant, färgad glöd. |
+| `btn-glass`        | Sekundärknappar och chips: glas med tydligare kant.                        |
+| `tile-3d` + `tile-lime`/`tile-ember` | De stora Träning/Match-korten på Hem: gradient, glans och ring i hörnet. |
+| `.bg-surface`      | Äldre ytor som använder ytfärgen blir automatiskt glas (se `@layer base`).  |
+
+Komponenter i `src/components/ui.tsx` använder detta: `Button`/`ButtonLink` (`primary`, `match`,
+`secondary`, `ghost`, `danger`), `Card`, `ListLink`, `EmptyState`, `PageHeader` (med `back` och `crumb`),
+`TwoCol` och `Narrow`.
+
+### Färger
+
+| Token          | Värde                     | Används till                       |
+| -------------- | ------------------------- | ---------------------------------- |
+| `bg`           | `#04070f`                 | Bakgrund                           |
+| `surface`      | `rgb(18 28 50 / .55)`     | Glasytor                           |
+| `surface-2`    | `rgb(40 56 92 / .42)`     | Inre ytor, aktiva val              |
+| `line`         | vitt 9 %                  | Kanter                             |
+| `line-strong`  | vitt 18 %                 | Kanter på knappar, menyer          |
+| `lime`         | `#c6f432`                 | Träning, primära val               |
+| `ember`        | `#ff7a3d`                 | Match                              |
+| `sky`          | `#5cc8ff`                 | Inspiration, möjligheter           |
+| `amber`        | `#ffb547`                 | Begränsningar, varningar           |
+
+### Tillgänglighet och prestanda
+
+- **Minskad transparens** (`prefers-reduced-transparency`): glaset blir ogenomskinligt och oskärpan stängs av.
+- **Webbläsare utan `backdrop-filter`**: ytorna blir nästan ogenomskinliga så att texten alltid går att läsa.
+- **Minskad rörelse** (`prefers-reduced-motion`): övergångar och animationer stängs av.
+- Text ligger alltid på glas med minst 55 % täckning eller direkt på den mörka bakgrunden – kontrasten är god.
+- Inmatningsfält har 16 px text så att iOS inte zoomar.
+- Klickytor är minst 40 px höga (knappar 44–56 px).
+- Bakgrunden är `position: fixed` och `pointer-events: none` och ritas en gång – ingen påverkan på scroll.
+
+## Checklista för en ny sida
+
+1. Undersida? Ge `PageHeader` en `back` (och gärna `crumb`).
+2. Formulär? Lägg sidan under en route-layout med `Narrow`, och ge formuläret "Avbryt"/"Stäng".
+3. Översikt med huvud- och stödinnehåll? Använd `TwoCol`.
+4. Listor med korta rader: `grid gap-2 sm:grid-cols-2`.
+5. Ytor: `Card` / `ListLink` / `glass` – inte egna bakgrundsfärger.
+6. Kontrollera i 390 px (mobil), 820 px (platta) och 1440 px (dator) – ingen horisontell scroll.

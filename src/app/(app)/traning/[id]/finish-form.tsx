@@ -27,7 +27,7 @@ export function SessionFinish({ session }: { session: Session }) {
   if (!open) {
     return (
       <>
-        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+76px)] z-30 mt-6 grid gap-2.5 rounded-[20px] border border-line-strong bg-surface/95 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-lg md:bottom-4">
+        <div className="glass sticky bottom-[calc(env(safe-area-inset-bottom)+92px)] z-30 mt-6 grid gap-2.5 rounded-[22px] border !border-line-strong p-3.5 lg:bottom-4">
           <p className="text-sm text-muted">Är träningen slut? Utvärdera nu – eller stäng och gör det senare.</p>
           <div className="grid grid-cols-2 gap-2">
             <Button
