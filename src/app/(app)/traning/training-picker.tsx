@@ -3,7 +3,7 @@
 import { useActionForm } from "@/components/use-action-form";
 import { useMemo, useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessage, Textarea, cx } from "@/components/ui";
+import { FormMessage, Textarea, buttonClass, cx } from "@/components/ui";
 import { startTraining } from "@/lib/actions/activity";
 import { TRAINING_CONTENT } from "@/lib/labels";
 
@@ -116,12 +116,14 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
           />
         </div>
         <FormMessage error={state.error} />
-        <SubmitButton pending={pending} size="lg" pendingText="Startar…">
-          Kör!
-        </SubmitButton>
-        <button type="button" onClick={() => setChosen(null)} className="text-sm font-semibold text-muted hover:text-text">
-          ← Välj något annat
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <SubmitButton pending={pending} size="lg" pendingText="Startar…">
+            Kör!
+          </SubmitButton>
+          <button type="button" onClick={() => setChosen(null)} className={buttonClass("secondary", "lg")}>
+            Avbryt
+          </button>
+        </div>
       </form>
     );
   }

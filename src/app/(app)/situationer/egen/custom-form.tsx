@@ -3,7 +3,7 @@
 import { useActionForm } from "@/components/use-action-form";
 
 import { SubmitButton } from "@/components/submit-button";
-import { FieldError, FormMessage, Input, Label, Select, Textarea } from "@/components/ui";
+import { ButtonLink, FieldError, FormMessage, Input, Label, Select, Textarea } from "@/components/ui";
 import { CATEGORIES, SIDE_LABELS, type Side } from "@/content/situationer";
 import { saveCustomSituation } from "@/lib/actions/activity";
 
@@ -68,7 +68,12 @@ export function CustomSituationForm({ defaults = {} }: { defaults?: Defaults }) 
         <Textarea id="my_focus" name="my_focus" rows={3} defaultValue={defaults.my_focus ?? ""} />
       </div>
       <FormMessage error={state.error} />
-      <SubmitButton pending={pending} size="lg">Spara situation</SubmitButton>
+      <div className="grid grid-cols-2 gap-2">
+        <SubmitButton pending={pending} size="lg">Spara situation</SubmitButton>
+        <ButtonLink href={defaults.id ? `/situationer/egen/${defaults.id}` : "/situationer?flik=egna"} variant="secondary" size="lg">
+          Avbryt
+        </ButtonLink>
+      </div>
     </form>
   );
 }

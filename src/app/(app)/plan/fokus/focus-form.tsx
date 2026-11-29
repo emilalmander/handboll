@@ -4,7 +4,7 @@ import { useActionForm } from "@/components/use-action-form";
 import { useState } from "react";
 import { ReflectiveTextarea } from "@/components/reflective-textarea";
 import { SubmitButton } from "@/components/submit-button";
-import { FieldError, FormMessage, Input, Label, cx } from "@/components/ui";
+import { ButtonLink, FieldError, FormMessage, Input, Label, cx } from "@/components/ui";
 import { createFocus } from "@/lib/actions/plan";
 import { APPROACHES, APPROACH_ORDER, AREAS, AREA_ORDER, type Approach, type Area } from "@/lib/labels";
 
@@ -168,7 +168,12 @@ export function FocusForm({
       </div>
 
       <FormMessage error={state.error} />
-      <SubmitButton pending={pending} size="lg">Spara fokus</SubmitButton>
+      <div className="grid grid-cols-2 gap-2">
+        <SubmitButton pending={pending} size="lg">Spara fokus</SubmitButton>
+        <ButtonLink href="/plan" variant="secondary" size="lg">
+          Avbryt
+        </ButtonLink>
+      </div>
     </form>
   );
 }

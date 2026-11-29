@@ -23,7 +23,7 @@ export default async function CustomSituationPage({ params, searchParams }: Page
   if (redigera) {
     return (
       <>
-        <PageHeader back={{ href: `/situationer/egen/${s.id}`, label: "Tillbaka" }} title="Redigera situation" />
+        <PageHeader back={{ href: `/situationer/egen/${s.id}`, label: s.title }} crumb="Redigera" title="Redigera situation" />
         <CustomSituationForm defaults={s} />
         <form action={deleteCustomSituation} className="mt-6">
           <input type="hidden" name="id" value={s.id} />
@@ -39,6 +39,7 @@ export default async function CustomSituationPage({ params, searchParams }: Page
     <>
       <PageHeader
         back={{ href: "/situationer?flik=egna", label: "Mina situationer" }}
+        crumb="Egen situation"
         title={s.title}
         action={
           <Link href={`/situationer/egen/${s.id}?redigera=1`} className="text-sm font-semibold text-muted hover:text-text">

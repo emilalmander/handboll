@@ -4,7 +4,7 @@ import { useActionForm } from "@/components/use-action-form";
 import { useState } from "react";
 import { ReflectiveTextarea } from "@/components/reflective-textarea";
 import { SubmitButton } from "@/components/submit-button";
-import { FormMessage, cx } from "@/components/ui";
+import { ButtonLink, FormMessage, cx } from "@/components/ui";
 import { saveMatchReflection } from "@/lib/actions/activity";
 
 type Defaults = {
@@ -80,9 +80,14 @@ export function ReflectionForm({
       )}
 
       <FormMessage error={state.error} />
-      <SubmitButton pending={pending} variant="match" size="lg">
-        Spara reflektion
-      </SubmitButton>
+      <div className="grid grid-cols-2 gap-2">
+        <SubmitButton pending={pending} variant="match" size="lg">
+          Spara reflektion
+        </SubmitButton>
+        <ButtonLink href={`/match/${matchId}`} variant="secondary" size="lg">
+          Avbryt
+        </ButtonLink>
+      </div>
     </form>
   );
 }

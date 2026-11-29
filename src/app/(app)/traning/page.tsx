@@ -24,7 +24,7 @@ const ALWAYS = [
 
 export default async function TrainingPage({ searchParams }: PageProps<"/traning">) {
   const { profile } = await requireProfile();
-  const { klar } = await searchParams;
+  const { klar, stangd, byt } = await searchParams;
   const [{ main, complements }, week, sessions, open, dismissals] = await Promise.all([
     getActiveFocus(),
     getWeekPlan(),
@@ -95,9 +95,17 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
     <>
       <PageHeader eyebrow="Träning" title="Vad utvecklar du idag?" />
 
-      {klar && (
+      {(klar || stangd || byt) && (
         <div className="mb-6">
-          <FormMessage success="Sparat. Bra jobbat – varje träning med ett medvetet fokus räknas." />
+          <FormMessage
+            success={
+              klar
+                ? "Sparat. Bra jobbat – varje träning med ett medvetet fokus räknas."
+                : stangd
+                  ? "Ditt fokus för idag finns kvar under Pågående träning. Utvärdera när träningen är slut."
+                  : "Välj ett nytt fokus för dagens träning."
+            }
+          />
         </div>
       )}
 

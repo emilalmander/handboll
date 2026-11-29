@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSituation, isRelevantFor } from "@/content/situationer";
+import { getCategory, getSituation, isRelevantFor } from "@/content/situationer";
 import { SituationActions } from "@/components/situation-actions";
 import { SituationBadges, situationPositionText } from "@/components/situation-meta";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
@@ -26,6 +26,7 @@ export default async function SituationPage({ params, searchParams }: PageProps<
     <>
       <PageHeader
         back={{ href: valj ? `/situationer?valj=fokus${niva ? `&niva=${niva}` : ""}` : "/situationer", label: "Situationer" }}
+        crumb={getCategory(situation.category)?.label}
         title={situation.title}
       />
       <SituationBadges situation={situation} />

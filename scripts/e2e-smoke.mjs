@@ -126,18 +126,29 @@ await check("Veckoplanering", async () => {
   await page.getByText("Prata mer i försvaret").waitFor();
 });
 
-await check("Träning: välj fokus utifrån innehåll och reflektera efteråt", async () => {
+let sessionUrl = "";
+await check("Träning: välj fokus utifrån innehåll – dagens fokus kräver ingen utvärdering", async () => {
   await page.goto(url("/traning"));
   await page.getByRole("button", { name: "Mycket försvar" }).click();
   await page.getByRole("button", { name: /Kliva med kontroll som 3:a/ }).first().click();
   await page.locator("#intention").fill("Korta steg när nian tar emot.");
   await page.getByRole("button", { name: "Kör!" }).click();
   await page.waitForURL(/\/traning\/[0-9a-f-]+$/);
+  sessionUrl = page.url();
+  assert.equal(await page.locator("#utvardering").count(), 0, "Utvärderingen ska inte visas under träningen");
+  await page.getByRole("link", { name: "Stäng", exact: true }).click();
+  await page.waitForURL(/\/traning\?stangd=1/);
+  await page.getByText("Pågående träning").first().waitFor();
+});
+
+await check("Träning: tillbaka till dagens fokus och utvärdera efteråt", async () => {
+  await page.goBack();
+  await page.waitForURL(sessionUrl);
+  await page.getByRole("button", { name: "Utvärdera", exact: true }).click();
   await page.getByRole("button", { name: /^Delvis/ }).click();
   await page.locator("textarea[name=reflection]").fill("Fick tre lägen, två gick bra.");
-  await page.getByRole("button", { name: "Spara", exact: true }).click();
+  await page.getByRole("button", { name: "Spara utvärdering" }).click();
   await page.waitForURL(/\/traning\?klar=1/);
-  await page.getByText("Fick tre lägen").count();
 });
 
 let matchUrl = "";
@@ -146,7 +157,7 @@ await check("Matchplan med spelstart och kopplad anteckning", async () => {
   await page.fill("#opponent", "Testlaget HK");
   await page.fill("#match_date", isoIn(2));
   await page.getByRole("button", { name: "Hemma" }).click();
-  await page.getByRole("button", { name: "Skapa och gör matchplan" }).click();
+  await page.getByRole("button", { name: "Skapa matchplan" }).click();
   await page.waitForURL(/\/match\/[0-9a-f-]+$/);
   matchUrl = page.url();
 

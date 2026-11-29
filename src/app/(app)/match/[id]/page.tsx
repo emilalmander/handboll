@@ -39,6 +39,7 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
     <>
       <PageHeader
         back={{ href: "/match", label: "Matcher" }}
+        crumb={`Matchplan · ${match.opponent}`}
         eyebrow={`${relativeDay(match.match_date, today)} · ${formatDateLong(match.match_date)}`}
         title={match.opponent}
       />

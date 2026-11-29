@@ -166,6 +166,17 @@ export async function finishTraining(_prev: ActionState, formData: FormData): Pr
   redirect("/traning?klar=1");
 }
 
+/** Tar bort en träning som ännu inte är utvärderad, så att spelaren kan välja ett annat fokus. */
+export async function abandonTraining(formData: FormData) {
+  const { supabase, userId } = await requireUser();
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (id.success) {
+    await supabase.from("training_sessions").delete().eq("id", id.data).eq("user_id", userId).is("outcome", null);
+  }
+  revalidatePath("/", "layout");
+  redirect("/traning?byt=1");
+}
+
 export async function deleteTraining(formData: FormData) {
   const { supabase, userId } = await requireUser();
   const id = z.uuid().safeParse(formData.get("id"));

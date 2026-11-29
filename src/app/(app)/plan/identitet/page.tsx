@@ -19,10 +19,11 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
   const [identity, traits] = await Promise.all([getIdentity(), getTraits()]);
   const q = IDENTITY_QUESTIONS[step - 1];
   const nextHref = step < TOTAL ? `/plan/identitet?steg=${step + 1}` : "/plan";
+  const prevHref = step > 1 ? `/plan/identitet?steg=${step - 1}` : null;
 
   return (
     <>
-      <PageHeader back={{ href: "/plan", label: "Min plan" }} eyebrow={`Spelidentitet · ${step} av ${TOTAL}`} title="Vem vill du vara?" />
+      <PageHeader back={{ href: "/plan", label: "Min plan" }} crumb={`Spelidentitet · steg ${step} av ${TOTAL}`} eyebrow={`Spelidentitet · ${step} av ${TOTAL}`} title="Vem vill du vara?" />
 
       <ol className="mb-8 flex gap-1.5" aria-hidden>
         {Array.from({ length: TOTAL }, (_, i) => (
@@ -47,12 +48,22 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
             placeholder={q.placeholder}
           />
           <p className="text-sm text-muted">Det finns inga rätta svar. Du kan alltid ändra dig senare.</p>
-          <div className="flex items-center gap-3">
-            <SubmitButton size="lg" className="flex-1">
-              {step < IDENTITY_QUESTIONS.length ? "Spara och fortsätt" : "Spara"}
+          <div className="grid grid-cols-2 gap-2">
+            {prevHref && (
+              <ButtonLink href={prevHref} variant="secondary" size="lg">
+                ← Föregående
+              </ButtonLink>
+            )}
+            <SubmitButton size="lg" className={prevHref ? "" : "col-span-2"}>
+              Spara och fortsätt
             </SubmitButton>
-            <Link href={nextHref} className="px-3 text-sm font-semibold text-muted hover:text-text">
-              Hoppa över
+          </div>
+          <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+            <Link href={nextHref} className="text-muted hover:text-text">
+              Hoppa över frågan →
+            </Link>
+            <Link href="/plan" className="text-muted hover:text-text">
+              Fortsätt senare
             </Link>
           </div>
         </form>
@@ -65,9 +76,14 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
             </p>
           </div>
           <TraitList kind="strength" traits={traits.filter((t) => t.kind === "strength")} />
-          <ButtonLink href="/plan" size="lg">
-            Klar
-          </ButtonLink>
+          <div className="grid grid-cols-2 gap-2">
+            <ButtonLink href={prevHref ?? "/plan"} variant="secondary" size="lg">
+              ← Föregående
+            </ButtonLink>
+            <ButtonLink href="/plan" size="lg">
+              Klar
+            </ButtonLink>
+          </div>
         </div>
       )}
     </>

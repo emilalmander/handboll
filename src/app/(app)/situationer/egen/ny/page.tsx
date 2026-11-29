@@ -11,6 +11,7 @@ export default async function NewCustomSituationPage() {
     <>
       <PageHeader
         back={{ href: "/situationer?flik=egna", label: "Situationer" }}
+        crumb="Ny egen situation"
         eyebrow="Egen situation"
         title="Formulera din situation"
         subtitle="Du känner ditt spel bäst. Beskriv en situation du vill utveckla."

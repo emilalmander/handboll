@@ -58,29 +58,52 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * Sidrubrik. Med `back` får undersidan en fast "Du är här"-rad med en stor
+ * tillbaka-knapp som syns även när man scrollar.
+ */
 export function PageHeader({
   title,
   eyebrow,
   subtitle,
   back,
   action,
+  crumb,
 }: {
   title: ReactNode;
   eyebrow?: ReactNode;
   subtitle?: ReactNode;
   back?: { href: string; label: string };
   action?: ReactNode;
+  /** Kort namn på sidan i "Du är här"-raden (standard: rubriken). */
+  crumb?: string;
 }) {
+  const here = crumb ?? (typeof title === "string" ? title : "");
   return (
-    <header className="mb-6">
+    <>
       {back && (
-        <Link
-          href={back.href}
-          className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
+        <nav
+          aria-label="Du är här"
+          className="sticky top-14 z-20 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur-lg"
         >
-          <span aria-hidden>←</span> {back.label}
-        </Link>
+          <Link
+            href={back.href}
+            className="inline-flex h-10 max-w-[55%] shrink-0 items-center gap-1 rounded-xl border border-line-strong bg-surface-2 pl-2 pr-3.5 text-[15px] font-semibold transition hover:bg-surface-3"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-5 w-5 shrink-0">
+              <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="truncate">{back.label}</span>
+          </Link>
+          {here && (
+            <span aria-current="page" className="min-w-0 truncate text-sm font-semibold text-muted">
+              <span className="hidden font-medium text-faint sm:inline">Du är här: </span>
+              {here}
+            </span>
+          )}
+        </nav>
       )}
+      <header className="mb-6">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && (
@@ -94,6 +117,7 @@ export function PageHeader({
         {action}
       </div>
     </header>
+    </>
   );
 }
 

@@ -3,7 +3,7 @@
 import { useActionForm } from "@/components/use-action-form";
 import { useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
-import { FieldError, FormMessage, Input, Label, PageHeader, cx } from "@/components/ui";
+import { ButtonLink, FieldError, FormMessage, Input, Label, PageHeader, cx } from "@/components/ui";
 import { createMatch } from "@/lib/actions/activity";
 
 export default function NewMatchPage() {
@@ -13,7 +13,7 @@ export default function NewMatchPage() {
 
   return (
     <>
-      <PageHeader back={{ href: "/match", label: "Matcher" }} eyebrow="Match" title="Ny match" />
+      <PageHeader back={{ href: "/match", label: "Matcher" }} crumb="Ny match" eyebrow="Match" title="Ny match" />
       <form onSubmit={onSubmit} className="grid gap-6" noValidate>
         <div>
           <Label htmlFor="opponent">Motståndare</Label>
@@ -50,9 +50,14 @@ export default function NewMatchPage() {
           <input type="hidden" name="venue" value={venue} />
         </fieldset>
         <FormMessage error={state.error} />
-        <SubmitButton pending={pending} variant="match" size="lg">
-          Skapa och gör matchplan
-        </SubmitButton>
+        <div className="grid grid-cols-2 gap-2">
+          <SubmitButton pending={pending} variant="match" size="lg">
+            Skapa matchplan
+          </SubmitButton>
+          <ButtonLink href="/match" variant="secondary" size="lg">
+            Avbryt
+          </ButtonLink>
+        </div>
       </form>
     </>
   );

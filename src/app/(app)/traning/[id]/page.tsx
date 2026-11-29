@@ -3,13 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSituation } from "@/content/situationer";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, Card, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, PageHeader, SectionTitle } from "@/components/ui";
 import { deleteTraining } from "@/lib/actions/activity";
 import { requireProfile } from "@/lib/auth";
 import { getCustomSituation, getTrainingSession } from "@/lib/data/activity";
-import { formatDateLong } from "@/lib/dates";
+import { formatDate, formatDateLong } from "@/lib/dates";
 import { TRAINING_CONTENT } from "@/lib/labels";
-import { FinishForm } from "./finish-form";
+import { SessionFinish } from "./finish-form";
 
 export const metadata: Metadata = { title: "Dagens fokus" };
 
@@ -21,14 +21,21 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
   const situation = getSituation(session.situation_slug);
   const custom = session.custom_situation_id ? await getCustomSituation(session.custom_situation_id) : null;
   const questions = situation?.questions ?? custom?.questions ?? [];
+  const done = Boolean(session.outcome);
 
   return (
     <>
-      <PageHeader back={{ href: "/traning", label: "Träning" }} eyebrow={formatDateLong(session.session_date)} title="Mitt fokus idag" />
+      <PageHeader
+        back={{ href: "/traning", label: "Träning" }}
+        crumb={done ? `Träning ${formatDate(session.session_date)}` : "Dagens fokus"}
+        eyebrow={formatDateLong(session.session_date)}
+        title={done ? "Min träning" : "Mitt fokus idag"}
+      />
 
       <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-lime/40 bg-gradient-to-br from-surface-2 to-surface p-6">
         <div aria-hidden className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[18px] border-lime/10" />
-        <p className="font-display text-3xl font-extrabold uppercase leading-[0.95]">{session.focus_title}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">{done ? "Fokus" : "Pågår"}</p>
+        <p className="mt-1 font-display text-3xl font-extrabold uppercase leading-[0.95]">{session.focus_title}</p>
         {session.intention && (
           <p className="mt-3 text-[17px] leading-relaxed">
             <span className="text-xs font-bold tracking-[0.14em] text-lime">HUR · </span>
@@ -44,9 +51,15 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
         )}
       </div>
 
+      {!done && (
+        <p className="mt-3 text-sm text-muted">
+          Du kan stänga sidan när du vill. Ditt fokus finns kvar under Träning tills du har utvärderat.
+        </p>
+      )}
+
       {questions.length > 0 && (
         <>
-          <SectionTitle>Under träningen – fundera på</SectionTitle>
+          <SectionTitle>{done ? "Frågor att fundera på" : "Under träningen – fundera på"}</SectionTitle>
           <ul className="grid gap-2">
             {questions.slice(0, 4).map((q) => (
               <li key={q} className="flex gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-[15px]">
@@ -79,17 +92,18 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
         </Link>
       )}
 
-      <SectionTitle>Efter träningen</SectionTitle>
-      <Card>
-        <FinishForm id={session.id} outcome={session.outcome} reflection={session.reflection} intention={session.intention} />
-      </Card>
+      <SessionFinish
+        session={{ id: session.id, outcome: session.outcome, reflection: session.reflection, intention: session.intention }}
+      />
 
-      <form action={deleteTraining} className="mt-6 text-center">
-        <input type="hidden" name="id" value={session.id} />
-        <ConfirmButton message="Ta bort den här träningen?" className="text-sm text-faint hover:text-danger">
-          Ta bort den här träningen
-        </ConfirmButton>
-      </form>
+      {done && (
+        <form action={deleteTraining} className="mt-8 text-center">
+          <input type="hidden" name="id" value={session.id} />
+          <ConfirmButton message="Ta bort den här träningen?" className="text-sm text-faint hover:text-danger">
+            Ta bort den här träningen
+          </ConfirmButton>
+        </form>
+      )}
     </>
   );
 }
