@@ -26,7 +26,7 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
 ## Mobil (< 640 px)
 
 - **Toppbar** (glas): logga till vänster, profilknapp (initial) till höger.
-- **Huvudmeny**: flytande glas-pill längst ner med fem mål – Hem, Träning, Match, Plan, Situationer. Aktivt mål
+- **Huvudmeny**: flytande glas-pill längst ner med sex mål – Hem, Träning, Match, Samarbeten, Plan, Situationer. Aktivt mål
   får färg (lime, eller orange för Match) och en ljus bakgrund. Ligger ovanför iPhone-hemindikatorn
   (`safe-area-inset-bottom`).
 - **Innehåll**: en kolumn, 16 px marginal, max 576 px.
@@ -41,7 +41,7 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
 - **Samma navigation som mobil** (toppbar + flytande bottenmeny). Plattan hålls ofta i händerna och
   bottenmenyn är nära tummarna.
 - **Innehåll**: upp till 840 px brett, 24 px marginal.
-- **Listor blir två kolumner**: situationer, matcher, träningsval.
+- **Listor blir två kolumner**: situationer, matcher, träningsval, medspelare (tre kolumner på bred dator).
 - **Inspirationskort** visas som tre kort i rad (från 768 px) i stället för sidledsscroll.
 - **Formulär och läsflöden** (dagens träning, utvärdering, nytt fokus, matchreflektion, veckans fokus,
   historik, profil) hålls smala: max 768 px.
@@ -49,7 +49,7 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
 
 ## Dator (≥ 1024 px) – även iPad liggande
 
-- **Sidomeny** (glas) fast till vänster, 236 px: logga, Hem, Träning, Match, Plan, Situationer, Historik och
+- **Sidomeny** (glas) fast till vänster, 236 px: logga, Hem, Träning, Match, Samarbeten, Plan, Situationer, Historik och
   längst ner profil med namn. Toppbaren och bottenmenyn döljs.
 - **Innehåll**: upp till 1120 px brett, till höger om sidomenyn.
 - **"Du är här"-rad**: flytande, rundad glasremsa högst upp i innehållet (klistrar vid scroll).
@@ -61,7 +61,8 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
   | Plan            | Spelidentitet, styrkor/möjligheter/begränsningar | Långsiktigt fokus, veckan    |
   | Träning         | Välj dagens fokus / pågående träning         | Senaste träningarna             |
   | Situation       | Beskrivning, frågor, möjliga handlingar      | "Mitt fokus" och snabbval       |
-  | Match (detalj)  | Matchplan och fokus (max 768 px), därefter anteckningar i två kolumner |      |
+  | Match (detalj)  | Matchplan och fokus (max 768 px), därefter samarbeten och anteckningar i två–tre kolumner |      |
+  | Medspelare      | Samarbeten som funkar                        | Samarbeten som testas           |
 
 - **Formulär och läsflöden** hålls smala (max 768 px) och centreras – långa rader är svåra att läsa.
 

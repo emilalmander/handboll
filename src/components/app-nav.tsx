@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
-import { BankIcon, HistoryIcon, HomeIcon, MatchIcon, PlanIcon, TrainingIcon } from "./icons";
+import { BankIcon, HistoryIcon, HomeIcon, MatchIcon, PlanIcon, TeamIcon, TrainingIcon } from "./icons";
 import { Logo } from "./logo";
 import { cx } from "./ui";
 
@@ -14,11 +14,12 @@ type Item = {
   match: string[];
 };
 
-/** Huvudmenyn – samma fem mål på alla skärmstorlekar. */
+/** Huvudmenyn – samma sex mål på alla skärmstorlekar. */
 const ITEMS: Item[] = [
   { href: "/hem", label: "Hem", Icon: HomeIcon, match: ["/hem"] },
   { href: "/traning", label: "Träning", Icon: TrainingIcon, match: ["/traning"] },
   { href: "/match", label: "Match", Icon: MatchIcon, match: ["/match"] },
+  { href: "/samarbeten", label: "Samarbeten", Icon: TeamIcon, match: ["/samarbeten"] },
   { href: "/plan", label: "Plan", Icon: PlanIcon, match: ["/plan", "/vecka", "/historik"] },
   { href: "/situationer", label: "Situationer", Icon: BankIcon, match: ["/situationer"] },
 ];
@@ -36,9 +37,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Huvudmeny"
-      className="glass fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 z-40 w-[min(560px,calc(100%-20px))] -translate-x-1/2 rounded-[26px] border !border-line-strong p-1.5 lg:hidden"
+      className="glass fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 z-40 w-[min(600px,calc(100%-16px))] -translate-x-1/2 rounded-[26px] border !border-line-strong p-1 lg:hidden"
     >
-      <ul className="grid grid-cols-5 gap-1">
+      <ul className="grid grid-cols-6">
         {ITEMS.map(({ href, label, Icon, match }) => {
           const active = isActive(pathname, match);
           const accent = href === "/match" ? "text-ember" : "text-lime";
@@ -48,14 +49,14 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex flex-col items-center gap-0.5 rounded-[20px] py-2 text-[11px] font-semibold transition",
+                  "flex flex-col items-center gap-0.5 rounded-[22px] py-2 text-[10.5px] font-semibold tracking-[-0.01em] transition max-[380px]:text-[9.5px] max-[380px]:tracking-[-0.02em] sm:text-[11px]",
                   active
                     ? cx(accent, "bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]")
                     : "text-faint hover:text-muted",
                 )}
               >
                 <Icon className="h-6 w-6" />
-                <span className="max-w-full truncate px-0.5">{label}</span>
+                <span className="max-w-full truncate">{label}</span>
               </Link>
             </li>
           );

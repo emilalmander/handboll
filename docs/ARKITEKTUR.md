@@ -74,6 +74,9 @@ Alla tabeller har `user_id` (eller `id` för profiler) kopplat till `auth.users`
 | `matches` + `match_notes` + `match_reflections` | Match, egen matchplan i sju kategorier (anteckningar kan länkas till spelstarter) och frivillig reflektion. |
 | `custom_situations` | Spelarens egna situationer. |
 | `nudge_dismissals` | Avfärdade påminnelser (för att inte tjata). |
+| `teammates` | Spelarens egna anteckningar om medspelare i samarbeten: nummer och/eller förnamn, position, spelhand, typ av spelare. Inte konton – syns bara för ägaren. |
+| `teammate_plays` | Samarbeten med en medspelare (t.ex. "Wanne") med anteckning och status: `testing` (testar), `works` (funkar) eller `dropped` (borttaget, sparas som minne). |
+| `play_tries` | Försök med ett samarbete: datum, träning/match, utfall (`good`/`mixed`/`bad`), kort anteckning. Kan vara kopplat till en träning (`training_sessions.teammate_play_id`) – utvärderingen blir då ett försök, högst ett per träning. |
 
 Regler som databasen själv upprätthåller:
 
@@ -81,6 +84,7 @@ Regler som databasen själv upprätthåller:
 - Giltiga positionskoder per sida, och primär position måste finnas i listan.
 - Sammansatta främmande nycklar `(id, user_id)` – en rad kan aldrig kopplas till någon annans data.
 - Längdbegränsningar på all fritext.
+- En medspelare måste ha nummer (0–99) eller namn.
 
 Databasfunktioner: `export_my_data()` (körs med användarens rättigheter), `delete_my_account()` (raderar bara den inloggades konto), `promote_focus(target)`.
 

@@ -7,8 +7,10 @@ import { Badge, PageHeader, SectionTitle } from "@/components/ui";
 import { deleteTraining } from "@/lib/actions/activity";
 import { requireProfile } from "@/lib/auth";
 import { getCustomSituation, getTrainingSession } from "@/lib/data/activity";
+import { getPlay } from "@/lib/data/samarbeten";
 import { formatDate, formatDateLong } from "@/lib/dates";
 import { TRAINING_CONTENT } from "@/lib/labels";
+import { teammateTitle } from "@/lib/samarbeten";
 import { SessionFinish } from "./finish-form";
 
 export const metadata: Metadata = { title: "Dagens fokus" };
@@ -19,7 +21,10 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
   const session = await getTrainingSession(id);
   if (!session) notFound();
   const situation = getSituation(session.situation_slug);
-  const custom = session.custom_situation_id ? await getCustomSituation(session.custom_situation_id) : null;
+  const [custom, play] = await Promise.all([
+    session.custom_situation_id ? getCustomSituation(session.custom_situation_id) : null,
+    session.teammate_play_id ? getPlay(session.teammate_play_id) : null,
+  ]);
   const questions = situation?.questions ?? custom?.questions ?? [];
   const done = Boolean(session.outcome);
 
@@ -32,7 +37,7 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
         title={done ? "Min träning" : "Mitt fokus idag"}
       />
 
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-lime/40 bg-gradient-to-br from-surface-2 to-surface p-6">
+      <div className="glass relative overflow-hidden rounded-[var(--radius-card)] border !border-lime/40 p-6">
         <div aria-hidden className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[18px] border-lime/10" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">{done ? "Fokus" : "Pågår"}</p>
         <p className="mt-1 font-display text-3xl font-extrabold uppercase leading-[0.95]">{session.focus_title}</p>
@@ -50,6 +55,23 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
           </div>
         )}
       </div>
+
+      {play?.teammate && (
+        <Link
+          href={`/samarbeten/${play.teammate.id}`}
+          className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-sky/30 bg-sky-soft px-4 py-3 text-sm"
+        >
+          <span>
+            Samarbete med <span className="font-semibold">{teammateTitle(play.teammate)}</span>.{" "}
+            <span className="text-muted">
+              {done ? "Utvärderingen är sparad som ett försök." : "När du utvärderar sparas det som ett försök."}
+            </span>
+          </span>
+          <span aria-hidden className="text-sky">
+            →
+          </span>
+        </Link>
+      )}
 
       {!done && (
         <p className="mt-3 text-sm text-muted">

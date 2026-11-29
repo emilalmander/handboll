@@ -6,9 +6,11 @@ import { Badge, ButtonLink, FormMessage, ListLink, PageHeader, SectionTitle, Two
 import { playerContext, requireProfile } from "@/lib/auth";
 import { getDismissals, getOpenSessionToday, getRecentSessions, getWeekPlan } from "@/lib/data/activity";
 import { getActiveFocus } from "@/lib/data/plan";
+import { getActivePlays } from "@/lib/data/samarbeten";
 import { relativeDay, todayISO } from "@/lib/dates";
 import { AREAS, OUTCOMES, areaForCategory, type Area, type Outcome } from "@/lib/labels";
 import { computeNudges } from "@/lib/nudges";
+import { PLAY_STATUS, teammateTitle } from "@/lib/samarbeten";
 import { TrainingPicker, type PickOption } from "./training-picker";
 
 export const metadata: Metadata = { title: "Träning" };
@@ -25,12 +27,13 @@ const ALWAYS = [
 export default async function TrainingPage({ searchParams }: PageProps<"/traning">) {
   const { profile } = await requireProfile();
   const { klar, stangd, byt } = await searchParams;
-  const [{ main, complements }, week, sessions, open, dismissals] = await Promise.all([
+  const [{ main, complements }, week, sessions, open, dismissals, plays] = await Promise.all([
     getActiveFocus(),
     getWeekPlan(),
     getRecentSessions(12),
     getOpenSessionToday(),
     getDismissals(),
+    getActivePlays(),
   ]);
 
   const options: PickOption[] = [];
@@ -62,6 +65,19 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
       focus_area_id: f.id,
       situation_slug: f.situation_slug,
       how: f.how,
+    });
+  }
+  // Samarbeten: det som testas först, sedan det som redan funkar.
+  for (const p of [...plays].sort((a, b) => Number(a.status === "works") - Number(b.status === "works"))) {
+    const who = teammateTitle(p.teammate);
+    options.push({
+      key: `p-${p.id}`,
+      group: "play",
+      title: `${p.name} med ${who}`,
+      subtitle: `Samarbete · ${PLAY_STATUS[p.status].label}`,
+      area: "attack",
+      teammate_play_id: p.id,
+      how: p.note,
     });
   }
   const today = todayISO();

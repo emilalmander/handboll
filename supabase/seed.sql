@@ -165,6 +165,42 @@ begin
     'Kliva med kontroll – inte för långt.',
     main_focus, 'partly');
 
+  -- Samarbeten (påhittade medspelare – bara nummer och förnamn behövs)
+  with tm as (
+    insert into public.teammates (user_id, shirt_number, name, position, handedness, role) values
+      (alex, 6, 'Vera', 'M9', 'right', 'Genombrottsspelare'),
+      (alex, 3, 'Ines', 'LS', null, 'Mittsex'),
+      (alex, 11, null, 'H6', 'left', null)
+    returning id, shirt_number
+  )
+  insert into public.teammate_plays (user_id, teammate_id, name, note, status, created_at)
+  select alex, tm.id, p.name, p.note, p.status, now() - (p.days || ' days')::interval
+  from tm
+  join (values
+    (6, 'Wanne', 'Jag drar ut min försvarare, Vera går i luckan.', 'works', 30),
+    (6, 'Aranäs', null, 'testing', 6),
+    (6, 'Hjarup', 'Signal: knuten hand.', 'dropped', 40),
+    (3, 'Hjarup', 'Ines spärrar min 2:a, jag går på insidan.', 'works', 25),
+    (3, 'Dansk', null, 'testing', 3),
+    (11, 'Kantinlopp', 'Jag fintar skott, passar ut till kanten.', 'testing', 8)
+  ) as p(nr, name, note, status, days) on p.nr = tm.shirt_number;
+
+  insert into public.play_tries (user_id, play_id, tried_on, context, outcome, note)
+  select alex, pl.id, current_date - t.days, t.context, t.outcome, t.note
+  from public.teammate_plays pl
+  join public.teammates tm on tm.id = pl.teammate_id
+  join (values
+    (6, 'Wanne', 20, 'training', 'good', null),
+    (6, 'Wanne', 12, 'training', 'good', null),
+    (6, 'Wanne', 5, 'match', 'good', 'Två mål på den.'),
+    (6, 'Hjarup', 30, 'training', 'bad', 'Kom aldrig loss.'),
+    (6, 'Hjarup', 28, 'match', 'bad', null),
+    (3, 'Hjarup', 9, 'training', 'good', null),
+    (3, 'Hjarup', 5, 'match', 'mixed', 'Funkade en gång av tre.'),
+    (11, 'Kantinlopp', 2, 'training', 'mixed', null)
+  ) as t(nr, name, days, context, outcome, note) on t.nr = tm.shirt_number and t.name = pl.name
+  where pl.user_id = alex;
+
   -- ---------------------------------------------------------- Sam (används i läcktester)
   update public.profiles set
     birth_year = 2006,
@@ -179,5 +215,10 @@ begin
   insert into public.player_identity (user_id, player_type) values (sam, 'HEMLIGT: Sams privata identitet');
   insert into public.player_traits (user_id, kind, text) values (sam, 'limitation', 'HEMLIGT: Sams begränsning');
   insert into public.focus_areas (user_id, level, area, title) values (sam, 'main', 'defense', 'HEMLIGT: Sams huvudfokus');
+  with tm as (
+    insert into public.teammates (user_id, shirt_number, name) values (sam, 7, 'HEMLIGT: Sams medspelare')
+    returning id
+  )
+  insert into public.teammate_plays (user_id, teammate_id, name) select sam, tm.id, 'HEMLIGT: Sams samarbete' from tm;
 end;
 $$;

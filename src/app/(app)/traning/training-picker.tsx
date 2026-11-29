@@ -9,7 +9,7 @@ import { TRAINING_CONTENT } from "@/lib/labels";
 
 export type PickOption = {
   key: string;
-  group: "week" | "focus" | "situation" | "always";
+  group: "week" | "focus" | "play" | "situation" | "always";
   title: string;
   subtitle?: string;
   area?: string;
@@ -20,12 +20,14 @@ export type PickOption = {
   focus_area_id?: string | null;
   situation_slug?: string | null;
   custom_situation_id?: string | null;
+  teammate_play_id?: string | null;
   how?: string | null;
 };
 
 const GROUP_LABEL: Record<PickOption["group"], string> = {
   week: "Veckans fokus",
   focus: "Dina fokusområden",
+  play: "Samarbeten att testa",
   situation: "Passar dagens träning",
   always: "Alltid möjligt – oavsett övning",
 };
@@ -49,11 +51,14 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
 
   const grouped = useMemo(() => {
     const groups: { group: PickOption["group"]; items: PickOption[] }[] = [];
-    for (const g of ["week", "focus", "situation", "always"] as const) {
+    for (const g of ["week", "focus", "play", "situation", "always"] as const) {
       let items = options.filter((o) => o.group === g);
       if (g === "focus" || g === "week") {
         // Visa alla, men sortera det som passar dagens innehåll först.
         items = [...items].sort((a, b) => Number(matches(b, tags)) - Number(matches(a, tags)));
+      } else if (g === "play") {
+        // Samarbeten hör till anfallet – visa några, de som testas först.
+        items = items.filter((o) => matches(o, tags)).slice(0, 6);
       } else if (g === "situation") {
         // Sprid förslagen över olika kategorier.
         const fitting = items.filter((o) => matches(o, tags));
@@ -96,6 +101,7 @@ export function TrainingPicker({ options }: { options: PickOption[] }) {
         <input type="hidden" name="focus_area_id" value={chosen.focus_area_id ?? ""} />
         <input type="hidden" name="situation_slug" value={chosen.situation_slug ?? ""} />
         <input type="hidden" name="custom_situation_id" value={chosen.custom_situation_id ?? ""} />
+        <input type="hidden" name="teammate_play_id" value={chosen.teammate_play_id ?? ""} />
 
         <div className="glass rounded-[var(--radius-card)] border !border-lime/40 !bg-lime-soft p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Mitt fokus idag</p>

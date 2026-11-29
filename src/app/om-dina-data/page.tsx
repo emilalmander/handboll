@@ -22,6 +22,10 @@ export default function PrivacyPage() {
             <li>Din e-postadress och ett krypterat lösenord, för att du ska kunna logga in.</li>
             <li>Namn eller smeknamn, födelseår, spelhand och positioner – för att anpassa innehållet.</li>
             <li>Det du själv skriver: spelidentitet, fokusområden, veckoplaner, träningar, matchplaner och reflektioner.</li>
+            <li>
+              Dina samarbeten: de medspelare du själv lägger till (nummer och/eller förnamn räcker) och hur samarbetena
+              har gått. Medspelarna får inga konton och ser inte det du skriver.
+            </li>
           </ul>
           <p className="mt-2 text-muted">
             Vi frågar bara efter det som behövs. Vi sparar födelseår, inte fullständigt födelsedatum.

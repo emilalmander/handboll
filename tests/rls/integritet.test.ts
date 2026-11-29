@@ -29,6 +29,9 @@ const TABLES = [
   "match_reflections",
   "custom_situations",
   "nudge_dismissals",
+  "teammates",
+  "teammate_plays",
+  "play_tries",
 ] as const;
 
 type Client = SupabaseClient<Database>;
@@ -46,18 +49,28 @@ async function signedIn(email: string): Promise<Client> {
 
 let alex: Client;
 let sam: Client;
-let alexIds: { focus: string; plan: string; match: string; note: string };
+let alexIds: { focus: string; plan: string; match: string; note: string; teammate: string; play: string };
 
 beforeAll(async () => {
   alex = await signedIn("spelare@gameplan.test");
   sam = await signedIn("annan@gameplan.test");
-  const [{ data: focus }, { data: plan }, { data: match }, { data: note }] = await Promise.all([
-    alex.from("focus_areas").select("id").is("ended_at", null).eq("level", "main").single(),
-    alex.from("weekly_plans").select("id").limit(1).single(),
-    alex.from("matches").select("id").limit(1).single(),
-    alex.from("match_notes").select("id").limit(1).single(),
-  ]);
-  alexIds = { focus: focus!.id, plan: plan!.id, match: match!.id, note: note!.id };
+  const [{ data: focus }, { data: plan }, { data: match }, { data: note }, { data: teammate }, { data: play }] =
+    await Promise.all([
+      alex.from("focus_areas").select("id").is("ended_at", null).eq("level", "main").single(),
+      alex.from("weekly_plans").select("id").limit(1).single(),
+      alex.from("matches").select("id").limit(1).single(),
+      alex.from("match_notes").select("id").limit(1).single(),
+      alex.from("teammates").select("id").limit(1).single(),
+      alex.from("teammate_plays").select("id").limit(1).single(),
+    ]);
+  alexIds = {
+    focus: focus!.id,
+    plan: plan!.id,
+    match: match!.id,
+    note: note!.id,
+    teammate: teammate!.id,
+    play: play!.id,
+  };
 });
 
 describe("anonyma besökare", () => {
@@ -94,6 +107,8 @@ describe("en inloggad spelare kan inte läsa någon annans data", () => {
     expect(text).not.toContain(ALEX);
     expect(text).not.toContain("fotarbete");
     expect(text).toContain("HEMLIGT: Sams huvudfokus");
+    expect(text).toContain("HEMLIGT: Sams samarbete");
+    expect(text).not.toContain("Wanne");
   });
 
   it("Alex ser inte Sams hemliga uppgifter", async () => {
@@ -127,6 +142,24 @@ describe("en inloggad spelare kan inte ändra någon annans data", () => {
     expect(item.error).not.toBeNull();
     const note = await sam.from("match_notes").insert({ match_id: alexIds.match, category: "memo", content: "Intrång" });
     expect(note.error).not.toBeNull();
+  });
+
+  it("kan inte lägga samarbeten eller försök på någon annans medspelare", async () => {
+    const play = await sam.from("teammate_plays").insert({ teammate_id: alexIds.teammate, name: "Intrång" });
+    expect(play.error).not.toBeNull();
+    const tryRow = await sam.from("play_tries").insert({ play_id: alexIds.play, context: "match", outcome: "bad" });
+    expect(tryRow.error).not.toBeNull();
+    const session = await sam.from("training_sessions").insert({ focus_title: "Test", teammate_play_id: alexIds.play });
+    expect(session.error).not.toBeNull();
+  });
+
+  it("kan inte ta bort eller ändra någon annans samarbeten", async () => {
+    const del = await sam.from("teammates").delete().eq("id", alexIds.teammate).select();
+    expect(del.data).toEqual([]);
+    const upd = await sam.from("teammate_plays").update({ status: "dropped" }).eq("id", alexIds.play).select();
+    expect(upd.data).toEqual([]);
+    const { data: still } = await alex.from("teammate_plays").select("id").eq("id", alexIds.play);
+    expect(still).toHaveLength(1);
   });
 
   it("kan inte länka till någon annans fokusområde", async () => {
@@ -182,6 +215,17 @@ describe("dataregler i databasen", () => {
     const { data: oldMain } = await sam.from("focus_areas").select("id").eq("title", "HEMLIGT: Sams huvudfokus").single();
     await sam.rpc("promote_focus", { target: oldMain!.id });
     await sam.from("focus_areas").delete().in("id", created.data!.map((r) => r.id));
+  });
+
+  it("en medspelare måste ha nummer eller namn, och status/utfall är fasta val", async () => {
+    const none = await alex.from("teammates").insert({ role: "Okänd" });
+    expect(none.error?.code).toBe("23514");
+    const badNumber = await alex.from("teammates").insert({ shirt_number: 120 });
+    expect(badNumber.error?.code).toBe("23514");
+    const badStatus = await alex.from("teammate_plays").update({ status: "kanske" }).eq("id", alexIds.play);
+    expect(badStatus.error?.code).toBe("23514");
+    const badOutcome = await alex.from("play_tries").insert({ play_id: alexIds.play, context: "match", outcome: "super" });
+    expect(badOutcome.error?.code).toBe("23514");
   });
 
   it("positioner valideras (anfall och försvar separat)", async () => {

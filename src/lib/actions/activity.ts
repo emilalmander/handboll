@@ -7,6 +7,7 @@ import { getSituation } from "@/content/situationer";
 import { requireUser } from "@/lib/auth";
 import { todayISO, weekStartISO } from "@/lib/dates";
 import { NOTE_CATEGORY_KEYS } from "@/lib/labels";
+import { OUTCOME_FROM_TRAINING } from "@/lib/samarbeten";
 import {
   dbErrorMessage,
   fieldErrors,
@@ -109,6 +110,7 @@ const startTrainingSchema = z.object({
   focus_area_id: optionalUuid,
   situation_slug: slug,
   custom_situation_id: optionalUuid,
+  teammate_play_id: optionalUuid,
   focus_title: requiredText(160, "Välj eller skriv ett fokus."),
   intention: optionalText(2000),
 });
@@ -160,8 +162,27 @@ export async function finishTraining(_prev: ActionState, formData: FormData): Pr
   const parsed = finishSchema.safeParse(formObject(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const { id, ...rest } = parsed.data;
-  const { error } = await supabase.from("training_sessions").update(rest).eq("id", id).eq("user_id", userId);
-  if (error) return { error: dbErrorMessage(error) };
+  const { data: session, error } = await supabase
+    .from("training_sessions")
+    .update(rest)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id, session_date, teammate_play_id")
+    .single();
+  if (error || !session) return { error: dbErrorMessage(error) };
+
+  // Var dagens fokus ett samarbete? Spara utvärderingen som ett försök (ett per träning).
+  if (session.teammate_play_id) {
+    await supabase.from("play_tries").delete().eq("training_session_id", session.id).eq("user_id", userId);
+    await supabase.from("play_tries").insert({
+      user_id: userId,
+      play_id: session.teammate_play_id,
+      training_session_id: session.id,
+      tried_on: session.session_date,
+      context: "training",
+      outcome: OUTCOME_FROM_TRAINING[rest.outcome],
+    });
+  }
   revalidatePath("/", "layout");
   redirect("/traning?klar=1");
 }

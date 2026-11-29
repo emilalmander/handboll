@@ -7,8 +7,11 @@ import { deleteMatch, deleteMatchNote } from "@/lib/actions/activity";
 import { requireProfile } from "@/lib/auth";
 import { getMatch } from "@/lib/data/activity";
 import { getActiveFocus, getFocus } from "@/lib/data/plan";
+import { getTeammates } from "@/lib/data/samarbeten";
 import { formatDateLong, relativeDay, todayISO } from "@/lib/dates";
 import { NOTE_CATEGORIES } from "@/lib/labels";
+import { teammateTitle, type PlayStatus } from "@/lib/samarbeten";
+import { PlayChip, ShirtBadge } from "@/components/team-plays";
 import { MatchFocusForm, NoteAdder } from "./match-forms";
 
 export const metadata: Metadata = { title: "Matchplan" };
@@ -22,7 +25,11 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
   const data = await getMatch(id);
   if (!data) notFound();
   const { match, notes, reflection } = data;
-  const { main, complements } = await getActiveFocus();
+  const [{ main, complements }, allTeammates] = await Promise.all([getActiveFocus(), getTeammates()]);
+  // Snabbt bibliotek under matchen: bara samarbeten som funkar eller testas.
+  const teammates = allTeammates
+    .map((t) => ({ ...t, plays: t.plays.filter((p) => p.status !== "dropped") }))
+    .filter((t) => t.plays.length > 0);
   const focusOptions = [main, ...complements].filter((f): f is NonNullable<typeof f> => Boolean(f));
   // Ett avslutat fokus som är kopplat till matchen ska fortfarande synas.
   if (match.focus_area_id && !focusOptions.some((f) => f.id === match.focus_area_id)) {
@@ -94,6 +101,55 @@ export default async function MatchPage({ params, searchParams }: PageProps<"/ma
         />
       </Card>
       </div>
+
+      <SectionTitle
+        action={
+          <Link href="/samarbeten?i=match" className="text-sm font-semibold text-muted hover:text-text">
+            Alla
+          </Link>
+        }
+      >
+        Mina samarbeten
+      </SectionTitle>
+      {teammates.length === 0 ? (
+        <Link
+          href="/samarbeten/ny"
+          className="glass flex items-center justify-between gap-3 rounded-2xl border border-dashed !border-line-strong px-4 py-3.5 text-sm"
+        >
+          <span>
+            <span className="font-semibold">Bygg upp dina samarbeten</span>
+            <span className="block text-muted">Vilka spelstarter kör du med vilken medspelare?</span>
+          </span>
+          <span aria-hidden>→</span>
+        </Link>
+      ) : (
+        <>
+          <p className="-mt-1 mb-3 text-sm text-muted">Det som funkar och det du testar – tryck för att logga hur det gick.</p>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {teammates.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/samarbeten/${t.id}?i=match`}
+                  className="glass flex h-full items-start gap-3 rounded-2xl border p-3 transition hover:!border-line-strong"
+                >
+                  <ShirtBadge number={t.shirt_number} name={t.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {teammateTitle(t)}
+                      {t.role && <span className="font-normal text-muted"> · {t.role}</span>}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      {t.plays.map((p) => (
+                        <PlayChip key={p.id} name={p.name} status={p.status as PlayStatus} />
+                      ))}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <SectionTitle>Anteckningar</SectionTitle>
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">

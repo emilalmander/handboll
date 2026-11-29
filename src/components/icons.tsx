@@ -54,6 +54,20 @@ export function PlanIcon(p: IconProps) {
   );
 }
 
+/** Samarbeten: två spelare och en passning mellan dem */
+export function TeamIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="6" cy="9" r="2.5" />
+      <circle cx="18" cy="9" r="2.5" />
+      <path d="M2 20c.4-3 1.9-4.8 4-4.8s3.6 1.8 4 4.8" />
+      <path d="M14 20c.4-3 1.9-4.8 4-4.8s3.6 1.8 4 4.8" />
+      <path d="M8.5 4.8c2.2-1.6 4.8-1.6 7 0" />
+      <path d="m13.6 3.4 1.9 1.4-1.6 1.6" />
+    </svg>
+  );
+}
+
 /** Situationsbank: kort */
 export function BankIcon(p: IconProps) {
   return (

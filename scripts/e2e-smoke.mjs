@@ -3,7 +3,7 @@
 //
 // Skapar ett nytt konto och går igenom hela spelarflödet:
 // registrering → introduktion → spelidentitet → fokus → vecka →
-// träning → match → reflektion → egen situation → historik →
+// träning → match → reflektion → egen situation → samarbeten → historik →
 // export → radering av kontot.
 //
 // Kräver att appen kör (npm run dev) mot lokal Supabase.
@@ -195,6 +195,59 @@ await check("Egen situation → veckans fokus", async () => {
   await page.getByText("När deras 3:a kliver mot mig").waitFor();
 });
 
+let teammateUrl = "";
+await check("Samarbeten: medspelare från inklistrad lista, logga försök, behåll och ta bort", async () => {
+  await page.goto(url("/samarbeten"));
+  await page.getByRole("link", { name: /Lägg till medspelare/ }).click();
+  await page.waitForURL(/\/samarbeten\/ny$/);
+  await page.fill("#shirt_number", "6");
+  await page.fill("#name", "Kim");
+  await page.getByRole("button", { name: "M9", exact: true }).click();
+  await page.fill("#role", "Genombrottsspelare");
+  await page.fill("#plays", "-Wanne\n- Aranäs\n-Hjarup");
+  await page.getByRole("button", { name: "Lägg till", exact: true }).click();
+  await page.waitForURL(/\/samarbeten\/[0-9a-f-]+\?ny=1$/);
+  teammateUrl = page.url().replace("?ny=1", "");
+  assert.equal(await page.locator("article").count(), 3, "Tre samarbeten ska ha skapats från listan");
+
+  // Logga från match: det funkade, och då behåller vi det.
+  await page.getByRole("navigation", { name: "Var testar du?" }).getByRole("link", { name: "Match" }).click();
+  await page.waitForURL(/i=match/);
+  const wanne = page.locator("article", { hasText: "Wanne" });
+  await wanne.getByRole("button", { name: "Funkade", exact: true }).click();
+  await wanne.getByText("Match 1 av 1").waitFor();
+  await wanne.getByRole("button", { name: "Behåll – det funkar" }).click();
+  await page.getByRole("heading", { name: /Funkar/ }).waitFor();
+
+  // Funkar inte med den här spelaren – ta bort (sparas som minne).
+  await page.locator("article", { hasText: "Hjarup" }).getByRole("button", { name: "Ta bort", exact: true }).click();
+  await page.getByText("Borttagna (1)").waitFor();
+
+  // Flera på en gång med komma.
+  await page.fill("#names", "Dansk, Mulle");
+  await page.getByRole("button", { name: "Lägg till samarbete" }).click();
+  await page.getByText("2 samarbeten är tillagda.").waitFor();
+
+  // Biblioteket: sök på samarbetet och se vem man kör det med.
+  await page.goto(url("/samarbeten?visa=samarbete&q=wanne"));
+  await page.getByText("#6 Kim").waitFor();
+});
+
+await check("Samarbete som träningsfokus – utvärderingen sparas som ett försök", async () => {
+  await page.goto(teammateUrl);
+  const aranas = page.locator("article", { hasText: "Aranäs" });
+  await aranas.getByText(/Mer – ändra/).click();
+  await aranas.getByRole("button", { name: "Gör till dagens träningsfokus" }).click();
+  await page.waitForURL(/\/traning\/[0-9a-f-]+$/);
+  await page.getByText("Samarbete med").waitFor();
+  await page.getByRole("button", { name: "Utvärdera", exact: true }).click();
+  await page.getByRole("button", { name: /^Ja/ }).click();
+  await page.getByRole("button", { name: "Spara utvärdering" }).click();
+  await page.waitForURL(/\/traning\?klar=1/);
+  await page.goto(teammateUrl);
+  await page.locator("article", { hasText: "Aranäs" }).getByText("Träning 1 av 1").waitFor();
+});
+
 await check("Historiken visar utvecklingen", async () => {
   await page.goto(url("/historik"));
   await page.getByText("Nytt huvudfokus: Kliva med kontroll som 3:a").waitFor();
@@ -209,7 +262,10 @@ await check("Export innehåller bara egen data", async () => {
   assert.deepEqual(data.profile.attack_positions.sort(), ["H6", "H9"]);
   assert.deepEqual(data.profile.defense_positions, ["P3"]);
   assert.equal(data.focus_areas.length, 2);
-  assert.equal(data.training_sessions.length, 1);
+  assert.equal(data.training_sessions.length, 2);
+  assert.equal(data.teammates.length, 1);
+  assert.equal(data.teammates[0].plays.length, 5);
+  assert.equal(data.teammates[0].plays.flatMap((p) => p.tries).length, 2);
   assert.equal(data.matches[0].notes.length, 2);
   assert.ok(!JSON.stringify(data).includes("HEMLIGT"), "Exporten innehåller annan användares data!");
 });

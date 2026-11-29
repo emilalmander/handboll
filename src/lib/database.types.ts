@@ -157,6 +157,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"play_tries": {
+                  Row: {
+                    "context": string,"created_at": string,"id": string,"note": string | null,"outcome": string,"play_id": string,"training_session_id": string | null,"tried_on": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "context": string,"created_at"?: string,"id"?: string,"note"?: string | null,"outcome": string,"play_id": string,"training_session_id"?: string | null,"tried_on"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "context"?: string,"created_at"?: string,"id"?: string,"note"?: string | null,"outcome"?: string,"play_id"?: string,"training_session_id"?: string | null,"tried_on"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "play_tries_play_id_user_id_fkey"
+      columns: ["play_id","user_id"]
+isOneToOne: false
+      referencedRelation: "teammate_plays"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "play_tries_training_session_id_user_id_fkey"
+      columns: ["training_session_id","user_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"player_identity": {
                   Row: {
                     "created_at": string,"player_type": string | null,"signature": string | null,"team_contribution": string | null,"teammate_perception": string | null,"updated_at": string,"user_id": string
@@ -199,16 +225,50 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"training_sessions": {
+                },"teammate_plays": {
                   Row: {
-                    "content_tags": (string)[],"created_at": string,"custom_situation_id": string | null,"focus_area_id": string | null,"focus_title": string,"id": string,"intention": string | null,"outcome": string | null,"reflection": string | null,"session_date": string,"situation_slug": string | null,"updated_at": string,"user_id": string
+                    "created_at": string,"id": string,"name": string,"note": string | null,"status": string,"teammate_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_tags"?: (string)[],"created_at"?: string,"custom_situation_id"?: string | null,"focus_area_id"?: string | null,"focus_title": string,"id"?: string,"intention"?: string | null,"outcome"?: string | null,"reflection"?: string | null,"session_date"?: string,"situation_slug"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"name": string,"note"?: string | null,"status"?: string,"teammate_id": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "content_tags"?: (string)[],"created_at"?: string,"custom_situation_id"?: string | null,"focus_area_id"?: string | null,"focus_title"?: string,"id"?: string,"intention"?: string | null,"outcome"?: string | null,"reflection"?: string | null,"session_date"?: string,"situation_slug"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"name"?: string,"note"?: string | null,"status"?: string,"teammate_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teammate_plays_teammate_id_user_id_fkey"
+      columns: ["teammate_id","user_id"]
+isOneToOne: false
+      referencedRelation: "teammates"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"teammates": {
+                  Row: {
+                    "created_at": string,"handedness": string | null,"id": string,"name": string | null,"position": string | null,"role": string | null,"shirt_number": number | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handedness"?: string | null,"id"?: string,"name"?: string | null,"position"?: string | null,"role"?: string | null,"shirt_number"?: number | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"handedness"?: string | null,"id"?: string,"name"?: string | null,"position"?: string | null,"role"?: string | null,"shirt_number"?: number | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"training_sessions": {
+                  Row: {
+                    "content_tags": (string)[],"created_at": string,"custom_situation_id": string | null,"focus_area_id": string | null,"focus_title": string,"id": string,"intention": string | null,"outcome": string | null,"reflection": string | null,"session_date": string,"situation_slug": string | null,"teammate_play_id": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_tags"?: (string)[],"created_at"?: string,"custom_situation_id"?: string | null,"focus_area_id"?: string | null,"focus_title": string,"id"?: string,"intention"?: string | null,"outcome"?: string | null,"reflection"?: string | null,"session_date"?: string,"situation_slug"?: string | null,"teammate_play_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "content_tags"?: (string)[],"created_at"?: string,"custom_situation_id"?: string | null,"focus_area_id"?: string | null,"focus_title"?: string,"id"?: string,"intention"?: string | null,"outcome"?: string | null,"reflection"?: string | null,"session_date"?: string,"situation_slug"?: string | null,"teammate_play_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -222,6 +282,12 @@ isOneToOne: false
       columns: ["focus_area_id","user_id"]
 isOneToOne: false
       referencedRelation: "focus_areas"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "training_sessions_teammate_play_id_user_id_fkey"
+      columns: ["teammate_play_id","user_id"]
+isOneToOne: false
+      referencedRelation: "teammate_plays"
       referencedColumns: ["id","user_id"]
     }
                   ]

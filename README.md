@@ -41,6 +41,7 @@ Teknisk fördjupning: [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md). Design och layou
 | **Träning** | Snabbstart från startsidan. Välj vad träningen innehåller → appen föreslår fokus som passar, inklusive mentala/beteendefokus som alltid fungerar. Efter träningen: "Fick du arbeta med ditt fokus?" + frivillig reflektion. |
 | **Varsam återkoppling** | Om fokus upprepade gånger inte gått att arbeta med frågar appen varsamt varför (högst en gång per tre veckor, kan avfärdas). Påminnelse om att prata med tränaren efter sex veckor med samma huvudfokus. |
 | **Match** | Egen matchplan i sju kategorier (motståndarens spelmönster, försvar, anfall, våra spelstarter, medspelares fördelar, egna spelval, minnesanteckningar). Anteckningar kan kopplas till spelstarter. Frivillig matchreflektion med fyra frågor. |
+| **Samarbeten** | En minnesbank med samarbeten per medspelare (nummer och/eller förnamn, position, spelhand, typ av spelare). Klistra in en lista ("-Wanne\n-Aranäs"), testa på träning och match och logga hur det gick (funkade / sådär / funkade inte). Behåll det som funkar, ta bort det som inte gör det – borttagna sparas som minne och kan testas igen. Sök och visa "per medspelare" eller "per samarbete". Ett samarbete kan bli dagens träningsfokus, och utvärderingen sparas då automatiskt som ett försök. Matchsidan har en snabböversikt över samarbetena. |
 | **Historik** | Tidslinje över fokus, veckor, träningar och matcher. Sparsam "då och nu"-jämförelse av styrkor och spelidentitet. |
 | **Profil och data** | Ändra profil, ladda ner all egen data (JSON), radera kontot (all data raderas). |
 | **PWA** | Kan installeras på hemskärmen. Service worker cachar **aldrig** personliga sidor. |
@@ -144,8 +145,9 @@ Helhetstest i en mobilwebbläsare (kräver `npm run dev` igång och en Chromium 
 3. **Match** → IK Norrsken → titta på hur anteckningen om vänsternian är kopplad till spelstart "Blå". Lägg till en egen anteckning.
 4. **Plan** → lägg till en styrka, öppna ett fokus, prova "Gör till huvudfokus".
 5. **Situationer** → växla mellan "Mina positioner" och "Alla" → öppna en situation → "Lägg i veckans fokus".
-6. **Plan → Historik** → se tidslinjen och "Då och nu".
-7. Skapa ett nytt konto och gå igenom introduktionen från början.
+6. **Samarbeten** → öppna #6 Vera → växla mellan Träning och Match → tryck "Funkade" på Aranäs → "Behåll – det funkar". Prova "Per samarbete" och sök på "Hjarup".
+7. **Plan → Historik** → se tidslinjen och "Då och nu".
+8. Skapa ett nytt konto och gå igenom introduktionen från början.
 
 ---
 
@@ -272,6 +274,7 @@ Dokumenterade beslut där specifikationen lämnade utrymme:
 **Etapp 3 – Lag och tränare**
 
 - Grupper, inbjudningar, begränsad aktivitetsöversikt (bara status, aldrig innehåll).
+- **Tränarapp för matchförberedelse** (idé från en tränare): lyfta fram de spelstarter laget tror att det kommer att använda och tränar på inför matchen, och ett bibliotek med spelstarter att snabbt bläddra i och plocka ur under matchen. Spelarens egna samarbeten förblir privata – en eventuell koppling sker bara om spelaren själv delar.
 - Spelargranskade sammanfattningar som delas först efter uttryckligt godkännande. Feedbackfunktion.
 
 Hur arkitekturen förbereder detta beskrivs i [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md).
