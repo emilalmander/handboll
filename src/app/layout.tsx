@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { Scene } from "@/components/scene";
 import { ServiceWorker } from "@/components/service-worker";
+import { ViewSwitcher } from "@/components/view-switcher";
 import "./globals.css";
 
 const inter = Inter({
@@ -41,8 +42,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="sv" className={`${inter.variable} ${barlow.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <Scene />
-        <div className="relative z-[1] min-h-dvh">{children}</div>
+        {/* Ramen används bara av den tillfälliga vyväljaren – annars påverkar den inte layouten. */}
+        <div id="device-stage">
+          <div id="device">
+            <div id="device-scroll">
+              <Scene />
+              <div className="relative z-[1] min-h-dvh">{children}</div>
+            </div>
+          </div>
+        </div>
+        <ViewSwitcher />
         <ServiceWorker />
       </body>
     </html>

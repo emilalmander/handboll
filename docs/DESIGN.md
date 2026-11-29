@@ -108,6 +108,16 @@ Komponenter i `src/components/ui.tsx` använder detta: `Button`/`ButtonLink` (`p
 - Klickytor är minst 40 px höga (knappar 44–56 px).
 - Bakgrunden är `position: fixed` och `pointer-events: none` och ritas en gång – ingen påverkan på scroll.
 
+## Tillfällig vyväljare (för granskning)
+
+På skärmar från 720 px finns **Visa som: Auto · Mobil · iPad · Dator** överst. Sidan läggs då i en ram med vald
+storlek (390 × 844, 820 × 1180 eller 1440 × 900, förminskad om den inte får plats), och alla bredd-regler (`@media`)
+räknas om för ramens bredd – så det man ser är samma layout som på enheten. Ramen har `transform`, så att fasta
+element (bottenmeny, sidomeny, bakgrund) hamnar i ramen, och skrollningen sker i ett inre lager så att de står still.
+
+Väljaren är tillfällig. Ta bort `src/components/view-switcher.tsx`, `<ViewSwitcher />` och ram-elementen i
+`src/app/layout.tsx` samt avsnittet "Vyväljare" i `globals.css` – då väljs layouten enbart automatiskt.
+
 ## Checklista för en ny sida
 
 1. Undersida? Ge `PageHeader` en `back` (och gärna `crumb`).

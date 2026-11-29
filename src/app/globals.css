@@ -204,6 +204,61 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------ Vyväljare (tillfällig)
+   Se src/components/view-switcher.tsx. Utan vald vy påverkar ramen ingenting.
+   transform på #device gör att fasta element (meny, bakgrund) placeras i ramen;
+   skrollningen sker i #device-scroll så att de står still. */
+#device-stage,
+#device,
+#device-scroll {
+  display: contents;
+}
+html[data-stage] {
+  overflow: hidden;
+}
+html[data-stage] #device-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 60px;
+  background: radial-gradient(90% 70% at 50% 0%, #0b1428 0%, #03050b 70%);
+}
+html[data-stage] #device {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  transform-origin: top center;
+  border-radius: 14px;
+  background: var(--color-bg);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.16),
+    0 0 0 9px #0a0f1b,
+    0 0 0 10px rgb(255 255 255 / 0.08),
+    0 40px 90px -20px rgb(0 0 0 / 0.9);
+}
+html[data-stage="auto"] #device {
+  border-radius: 0;
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.08);
+}
+html[data-stage="mobil"] #device {
+  border-radius: 38px;
+}
+html[data-stage="ipad"] #device {
+  border-radius: 24px;
+}
+html[data-stage] #device-scroll {
+  display: block;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 ::selection {
   background: var(--color-lime);
   color: var(--color-lime-ink);

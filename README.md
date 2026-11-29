@@ -140,6 +140,8 @@ Helhetstest i en mobilwebbläsare (kräver `npm run dev` igång och en Chromium 
 
 ### Testa själv – förslag på genomgång
 
+> **Tillfällig vyväljare:** på en skärm som är minst 720 px bred finns knapparna **Visa som: Auto · Mobil · iPad · Dator** högst upp. Med dem kan du se hur appen ser ut på mobil och surfplatta direkt från datorn. Valet sparas i webbläsaren. På riktiga mobiler syns varken väljaren eller ramen. Väljaren ska tas bort före lansering (se `src/components/view-switcher.tsx`).
+
 1. Logga in som `spelare@gameplan.test`. Startsidan visar huvudfokus, kompletterande fokus, veckans fokus och knapparna **Träning** och **Match**.
 2. **Träning** → välj "Mycket försvar" → se hur förslagen sorteras → välj ett fokus → "Kör!" → efter träningen: svara och reflektera.
 3. **Match** → IK Norrsken → titta på hur anteckningen om vänsternian är kopplad till spelstart "Blå". Lägg till en egen anteckning.

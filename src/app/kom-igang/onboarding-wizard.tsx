@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollPageToTop } from "@/components/view-switcher";
 import { useActionForm } from "@/components/use-action-form";
 import { useRef, useState } from "react";
 import { HandednessPicker, PositionsPicker } from "@/components/positions-picker";
@@ -45,7 +46,7 @@ export function OnboardingWizard({ defaults }: { defaults: Defaults }) {
     }
     setStepError(null);
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollPageToTop();
   }
 
   return (
