@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MatchIcon, PlusIcon } from "@/components/icons";
+import { ActivityTabs } from "@/components/plan-tabs";
 import { Badge, ButtonLink, EmptyState, ListLink, PageHeader, SectionTitle } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { getMatches } from "@/lib/data/activity";
@@ -18,6 +19,7 @@ export default async function MatchesPage() {
 
   return (
     <>
+      <ActivityTabs active="match" />
       <PageHeader
         eyebrow="Match"
         title="Matcher"

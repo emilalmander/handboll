@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategory, getSituation, pickInspiration, situationsFor } from "@/content/situationer";
 import { NudgeCard } from "@/components/nudge-card";
+import { ActivityTabs } from "@/components/plan-tabs";
 import { Badge, ButtonLink, FormMessage, ListLink, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { playerContext, requireProfile } from "@/lib/auth";
 import { getDismissals, getOpenSessionToday, getRecentSessions, getWeekPlan } from "@/lib/data/activity";
@@ -109,6 +110,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/traning
 
   return (
     <>
+      <ActivityTabs active="traning" />
       <PageHeader eyebrow="Träning" title="Vad utvecklar du idag?" />
 
       {(klar || stangd || byt) && (

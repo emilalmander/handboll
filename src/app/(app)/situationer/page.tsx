@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import {
+  categoryColor,
   CATEGORIES,
   SITUATIONS,
   categoriesForSide,
@@ -88,9 +90,12 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
               <Link
                 key={s.slug}
                 href={detailHref(s.slug)}
-                className="glass w-64 shrink-0 snap-start rounded-[var(--radius-card)] border p-4 transition hover:-translate-y-0.5 hover:!border-line-strong md:w-auto"
+                style={{ "--tint": categoryColor(s.category) } as CSSProperties}
+                className="glass tinted w-64 shrink-0 snap-start rounded-[var(--radius-card)] border p-4 transition hover:-translate-y-0.5 hover:!border-line-strong md:w-auto"
               >
-                <p className="text-xs text-faint">{getCategory(s.category)?.label}</p>
+                <p className="text-xs font-semibold" style={{ color: categoryColor(s.category) }}>
+                  {getCategory(s.category)?.label}
+                </p>
                 <p className="mt-1 font-semibold leading-snug">{s.title}</p>
                 <p className="mt-2 line-clamp-2 text-sm text-muted">{s.questions[0]}</p>
               </Link>
@@ -169,6 +174,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
                   href={`/situationer/egen/${c.id}`}
                   title={c.title}
                   meta={getCategory(c.category)?.label ?? "Egen"}
+                  tint={categoryColor(c.category)}
                 />
               ))
           )}
@@ -191,11 +197,20 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         <div className="grid gap-7">
           {groups.map(({ category, items }) => (
             <section key={category.key}>
-              <h2 className="font-display text-lg font-bold uppercase tracking-wide">{category.label}</h2>
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: categoryColor(category.key) }} />
+                {category.label}
+              </h2>
               <p className="mb-2 text-sm text-muted">{category.description}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {items.map((s) => (
-                  <ListLink key={s.slug} href={detailHref(s.slug)} title={s.title} meta={situationPositionText(s)} />
+                  <ListLink
+                    key={s.slug}
+                    href={detailHref(s.slug)}
+                    title={s.title}
+                    meta={situationPositionText(s)}
+                    tint={categoryColor(category.key)}
+                  />
                 ))}
               </div>
             </section>

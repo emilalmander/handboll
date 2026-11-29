@@ -24,7 +24,7 @@ export function AddPlayForm({ teammateId }: { teammateId: string }) {
         <Label htmlFor="names" hint="Flera på en gång? Skriv med komma emellan: Wanne, Aranäs.">
           Vad heter samarbetet?
         </Label>
-        <Input id="names" name="names" maxLength={400} placeholder="T.ex. Wanne" autoComplete="off" />
+        <Input id="names" name="names" maxLength={400} placeholder="T.ex. Wanne" autoComplete="off" data-required />
         <FieldError>{state.fieldErrors?.names}</FieldError>
       </div>
       <div>

@@ -25,10 +25,21 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
 
 ## Mobil (< 640 px)
 
-- **Toppbar** (glas): logga till vänster, profilknapp (initial) till höger.
-- **Huvudmeny**: flytande glas-pill längst ner med sex mål – Hem, Träning, Match, Samarbeten, Plan, Situationer. Aktivt mål
-  får färg (lime, eller orange för Match) och en ljus bakgrund. Ligger ovanför iPhone-hemindikatorn
-  (`safe-area-inset-bottom`).
+- **Toppbar** (glas, 60 px, full bredd): logga till vänster, profilknapp (initial) till höger.
+- **Huvudmeny**: flytande glas-pill längst ner med fem mål – **Aktivitet** (träning och match), **Samarbeten**,
+  en rund, upphöjd **Hem**-knapp i mitten, **Plan** och **Situationer**. Stora klickytor (minst 58 px höga).
+  Aktivt mål får färg (lime, eller orange när man är i Match) och en ljus bakgrund. Är man redan på Hem öppnar
+  mittknappen **Alla sidor** – ett rutnät med alla delar (även Veckan, Historik, Mina lag och Profil).
+  Ligger ovanför iPhone-hemindikatorn (`safe-area-inset-bottom`).
+- **Menyn minns var du var.** Varje del (Aktivitet, Samarbeten, Plan …) kommer ihåg senaste sidan under
+  sessionen: Match → en match → Samarbeten → Aktivitet tar dig tillbaka till matchen. Trycker man på delen man
+  redan är i kommer man till delens startsida.
+- **Flikar** mellan sidor som hör ihop (Träning | Match, Plan | Veckan | Historik) ligger alltid först på sidan
+  och står därför på exakt samma plats oavsett vald flik. Delens namn är detsamma överallt: menyn, fliken och
+  tillbaka-knapparna säger "Plan".
+- **Hem** är kompakt: överst det man troligen vill göra nu (utvärdera dagens träning, matchplan inför dagens
+  match eller en frivillig matchreflektion), sedan Träning och Match, och små genvägar till Samarbeten, Plan och
+  Situationer.
 - **Innehåll**: en kolumn, 16 px marginal, max 576 px.
 - **"Du är här"-rad**: klistrar under toppbaren, går kant i kant. Stor tillbaka-knapp (min. 40 px hög) + sidans namn.
 - **Åtgärdsdocka**: på sidor där något pågår (dagens träning) ligger knapparna "Utvärdera" och "Stäng" i en
@@ -49,8 +60,9 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
 
 ## Dator (≥ 1024 px) – även iPad liggande
 
-- **Sidomeny** (glas) fast till vänster, 236 px: logga, Hem, Träning, Match, Samarbeten, Plan, Situationer, Historik och
-  längst ner profil med namn. Toppbaren och bottenmenyn döljs.
+- **Sidomeny** (glas) fast till vänster, 236 px: logga, Hem, Träning, Match, Samarbeten, Plan (med flikarna Plan,
+  Veckan och Historik) och Situationer, och längst ner profil med namn. Bara en punkt lyser åt gången. Toppbaren och
+  bottenmenyn döljs. Tränare har en egen meny: Mina lag och Situationer.
 - **Innehåll**: upp till 1120 px brett, till höger om sidomenyn.
 - **"Du är här"-rad**: flytande, rundad glasremsa högst upp i innehållet (klistrar vid scroll).
 - **Översiktssidor får två kolumner** (`TwoCol`, ca 60/40):
@@ -117,6 +129,18 @@ element (bottenmeny, sidomeny, bakgrund) hamnar i ramen, och skrollningen sker i
 
 Väljaren är tillfällig. Ta bort `src/components/view-switcher.tsx`, `<ViewSwitcher />` och ram-elementen i
 `src/app/layout.tsx` samt avsnittet "Vyväljare" i `globals.css` – då väljs layouten enbart automatiskt.
+
+## Små beteenden
+
+- **Tomt fält:** trycker man "Lägg till"/"Spara" när ett fält som måste fyllas i är tomt skakar fältet till och
+  blinkar rött (`data-required` på fältet, se `src/components/empty-field-nudge.tsx`). Vid minskad rörelse blinkar
+  det bara.
+- **Ångra:** tar man bort en styrka, möjlighet eller begränsning visas "Borttagen: … · Ångra". Äldre borttagna
+  ligger under "Borttagna" och kan läggas tillbaka.
+- **Spelidentitet:** varje svar har en egen "Ändra"-knapp, och "Redigera allt" visar alla frågor på en sida. Bara
+  första gången går man igenom frågorna en i taget.
+- **Situationsbanken:** varje kategori har en diskret egen färg (kant och ton i glaset) så att listan går att
+  skumma.
 
 ## Checklista för en ny sida
 

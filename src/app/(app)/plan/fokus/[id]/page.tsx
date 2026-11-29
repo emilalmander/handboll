@@ -35,7 +35,7 @@ export default async function FocusPage({ params, searchParams }: PageProps<"/pl
   return (
     <>
       <PageHeader
-        back={{ href: active ? "/plan" : "/historik", label: active ? "Min plan" : "Historik" }}
+        back={{ href: active ? "/plan" : "/historik", label: active ? "Plan" : "Historik" }}
         crumb={active ? "Fokusområde" : "Avslutat fokus"}
         eyebrow={!active ? "Avslutat fokus" : focus.level === "main" ? "Huvudfokus" : "Kompletterande fokus"}
         title={focus.title}

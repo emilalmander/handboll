@@ -76,6 +76,7 @@ export function NoteAdder({
             maxLength={80}
             placeholder="Spelstartens namn, t.ex. ”Blå”"
             aria-label="Spelstartens namn"
+            data-required
             className="h-11 w-full rounded-2xl border border-line bg-surface-2 px-4 placeholder:text-faint focus:border-ember focus:outline-none"
           />
           <FieldError>{state.fieldErrors?.title}</FieldError>
@@ -87,6 +88,7 @@ export function NoteAdder({
         maxLength={2000}
         placeholder={isPlay ? "Vad ska den skapa? Vad är din roll?" : "Skriv en anteckning…"}
         aria-label="Anteckning"
+        data-required={!isPlay || undefined}
         className="w-full rounded-2xl border border-line bg-surface-2 px-4 py-2.5 placeholder:text-faint focus:border-ember focus:outline-none"
       />
       <FieldError>{state.fieldErrors?.content}</FieldError>

@@ -13,7 +13,7 @@ export function CreateGroupForm() {
         <Label htmlFor="group-name" hint="T.ex. lagets namn och åldersklass.">
           Gruppens namn
         </Label>
-        <Input id="group-name" name="name" maxLength={40} placeholder="T.ex. F13 Lugi" autoComplete="off" />
+        <Input id="group-name" name="name" maxLength={40} placeholder="T.ex. F13 Lugi" autoComplete="off" data-required />
         <FieldError>{state.fieldErrors?.name}</FieldError>
       </div>
       <FormMessage error={state.error} />

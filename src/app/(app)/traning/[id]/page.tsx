@@ -15,7 +15,7 @@ import { SessionFinish } from "./finish-form";
 
 export const metadata: Metadata = { title: "Dagens fokus" };
 
-export default async function TrainingSessionPage({ params }: PageProps<"/traning/[id]">) {
+export default async function TrainingSessionPage({ params, searchParams }: PageProps<"/traning/[id]">) {
   await requireProfile();
   const { id } = await params;
   const session = await getTrainingSession(id);
@@ -116,6 +116,7 @@ export default async function TrainingSessionPage({ params }: PageProps<"/tranin
 
       <SessionFinish
         session={{ id: session.id, outcome: session.outcome, reflection: session.reflection, intention: session.intention }}
+        startOpen={(await searchParams).utvardera === "1"}
       />
 
       {done && (

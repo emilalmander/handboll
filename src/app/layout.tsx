@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { Scene } from "@/components/scene";
 import { ServiceWorker } from "@/components/service-worker";
+import { EmptyFieldNudge } from "@/components/empty-field-nudge";
 import { ViewSwitcher } from "@/components/view-switcher";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </div>
+        <EmptyFieldNudge />
         <ViewSwitcher />
         <ServiceWorker />
       </body>

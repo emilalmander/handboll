@@ -20,6 +20,14 @@ const browser = await chromium.launch(
   process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
 );
 const context = await browser.newContext({ ...devices["iPhone 13"] });
+// Next.js utvecklarikon ("N") ligger över menyn nere till vänster – dölj den i testet.
+const hideDevOverlay = () =>
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "nextjs-portal{display:none!important}";
+    document.head.appendChild(style);
+  });
+await context.addInitScript(hideDevOverlay);
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -192,7 +200,7 @@ await check("Egen situation → veckans fokus", async () => {
   await page.waitForURL(/\/situationer\/egen\/[0-9a-f-]+$/);
   await page.getByRole("button", { name: "Lägg i veckans fokus" }).click();
   await page.waitForURL(/\/vecka\?tillagd=1/);
-  await page.getByText("När deras 3:a kliver mot mig").waitFor();
+  await page.getByRole("main").getByText("När deras 3:a kliver mot mig").waitFor();
 });
 
 let teammateUrl = "";
@@ -252,6 +260,62 @@ await check("Historiken visar utvecklingen", async () => {
   await page.goto(url("/historik"));
   await page.getByText("Nytt huvudfokus: Kliva med kontroll som 3:a").waitFor();
   await page.getByText("Match mot Testlaget HK").count();
+});
+
+await check("Menyn minns senaste sidan, tomma fält skakar och borttaget kan ångras", async () => {
+  const nav = page.getByRole("navigation", { name: "Huvudmeny" });
+  await page.goto(url("/match"));
+  await page.getByRole("main").getByRole("link", { name: /Testlaget HK/ }).click();
+  await page.waitForURL(/\/match\/[0-9a-f-]+$/);
+  const matchUrl = page.url();
+  await nav.getByRole("link", { name: "Samarbeten" }).click();
+  await page.waitForURL(/\/samarbeten/);
+  await nav.getByRole("link", { name: "Aktivitet" }).click();
+  await page.waitForURL((u) => u.href === matchUrl);
+
+  // Plan minns fliken man var på senast (Historik i steget innan).
+  await nav.getByRole("link", { name: "Plan" }).click();
+  await page.waitForURL(/\/historik/);
+  await page.getByRole("navigation", { name: "Planens delar" }).getByRole("link", { name: "Plan" }).click();
+  await page.waitForURL(/\/plan$/);
+  const addForm = page.locator("form[data-nudge]").first();
+  await addForm.getByRole("button", { name: "Lägg till" }).click();
+  assert.ok((await addForm.getAttribute("class")).includes("nudge"), "Tomt fält skakar inte");
+
+  const chip = page.locator("li", { hasText: "Hårt skott" }).first();
+  await chip.getByRole("button", { name: /Ta bort/ }).click();
+  await page.getByRole("button", { name: "Ångra" }).click();
+  await page.locator("li", { hasText: "Hårt skott" }).first().getByRole("button", { name: /Ta bort/ }).waitFor();
+});
+
+await check("Lag: gå med med tränarens kod och välj själv vad som delas", async () => {
+  await page.goto(url("/profil/lag?kod=TEST2345"));
+  assert.equal(await page.inputValue("#code"), "TEST-2345");
+  await page.getByLabel(/Samarbeten/).check();
+  await page.getByRole("button", { name: "Gå med" }).click();
+  await page.waitForURL(/\/profil\/lag\?med=/);
+  await page.getByText("Du är med i F13 Testlaget").waitFor();
+
+  // Tränaren ser spelaren och samarbetena – men inte fokus (inte delat).
+  const coachCtx = await browser.newContext({ ...devices["iPhone 13"] });
+  await coachCtx.addInitScript(hideDevOverlay);
+  const coach = await coachCtx.newPage();
+  await coach.goto(url("/logga-in"));
+  await coach.fill("#email", "tranare@gameplan.test");
+  await coach.fill("#password", "gameplan123");
+  await coach.getByRole("button", { name: "Logga in" }).click();
+  await coach.waitForURL(/\/tranare/);
+  await coach.goto(url("/tranare/55555555-5555-4555-8555-555555555555"));
+  const card = coach.locator("div.glass").filter({ has: coach.getByText("Testa", { exact: true }) });
+  await card.getByText("Delar inte sitt fokus").waitFor();
+  await card.getByText("Aranäs").first().waitFor();
+  assert.ok(!(await card.innerText()).includes("Hjarup"), "Borttagna samarbeten ska inte delas");
+  await coachCtx.close();
+
+  // Lämna gruppen igen.
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Lämna gruppen" }).click();
+  await page.waitForURL(/lamnat=1/);
 });
 
 await check("Export innehåller bara egen data", async () => {

@@ -68,6 +68,30 @@ export function TeamIcon(p: IconProps) {
   );
 }
 
+/** Aktivitet (träning + match): kona och boll */
+export function ActivityIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M6.5 5h2.6l3 13h-8.6z" />
+      <path d="M2.5 18h11" />
+      <circle cx="17.5" cy="13.5" r="4" />
+      <path d="M14.2 11.6c1.5.6 2.6 1.9 3 3.6M20.8 11.6c-1.5.6-2.6 1.9-3 3.6" />
+    </svg>
+  );
+}
+
+/** Alla sidor: rutnät */
+export function GridIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+    </svg>
+  );
+}
+
 /** Lag (tränare): taktiktavla */
 export function BoardIcon(p: IconProps) {
   return (

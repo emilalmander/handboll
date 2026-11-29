@@ -2,7 +2,8 @@
 
 import { useActionForm } from "@/components/use-action-form";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { nudgeField } from "@/components/empty-field-nudge";
 import { SubmitButton } from "@/components/submit-button";
 import { FormMessage, Label, Textarea, cx } from "@/components/ui";
 import { saveWeekPlan } from "@/lib/actions/activity";
@@ -38,6 +39,7 @@ export function WeekPlanner({
     Object.fromEntries(options.map((o) => [o.key, o.how ?? ""])),
   );
   const [ownText, setOwnText] = useState("");
+  const ownRef = useRef<HTMLInputElement>(null);
   const [intent, setIntent] = useState(intention ?? "");
   const [back, setBack] = useState(lookBack ?? "");
 
@@ -52,7 +54,7 @@ export function WeekPlanner({
 
   function addOwn() {
     const title = ownText.trim();
-    if (!title) return;
+    if (!title) return nudgeField(ownRef.current);
     const key = `own-${Date.now()}`;
     setOpts((prev) => [...prev, { key, title, subtitle: "Eget fokus" }]);
     setSelected((prev) => new Set(prev).add(key));
@@ -143,6 +145,7 @@ export function WeekPlanner({
 
         <div className="mt-3 flex gap-2">
           <input
+            ref={ownRef}
             value={ownText}
             onChange={(e) => setOwnText(e.target.value)}
             onKeyDown={(e) => {

@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <header className="glass-bar sticky top-0 z-30 border-b border-line lg:hidden">
-        <div className="mx-auto flex h-14 max-w-[840px] items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-[60px] max-w-[840px] items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/hem" aria-label="GAMEPLAN – hem">
             <Logo />
           </Link>

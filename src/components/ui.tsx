@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 export function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -84,7 +84,7 @@ export function PageHeader({
       {back && (
         <nav
           aria-label="Du är här"
-          className="glass-bar sticky top-14 z-20 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line px-4 py-2 sm:-mx-6 sm:px-6 lg:top-3.5 lg:mx-0 lg:-mt-[18px] lg:mb-7 lg:rounded-2xl lg:border lg:px-2.5 lg:shadow-2xl lg:shadow-black/40"
+          className="glass-bar sticky top-[60px] z-20 -mx-4 -mt-6 mb-5 flex items-center gap-3 border-b border-line px-4 py-2 sm:-mx-6 sm:px-6 lg:top-3.5 lg:mx-0 lg:-mt-[18px] lg:mb-7 lg:rounded-2xl lg:border lg:px-2.5 lg:shadow-2xl lg:shadow-black/40"
         >
           <Link
             href={back.href}
@@ -258,17 +258,24 @@ export function ListLink({
   meta,
   leading,
   trailing,
+  tint,
 }: {
   href: string;
   title: ReactNode;
   meta?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
+  /** Diskret färgnyans (t.ex. kategorifärg): färgad kant till vänster och svag ton i glaset. */
+  tint?: string;
 }) {
   return (
     <Link
       href={href}
-      className="glass flex items-center gap-3 rounded-[18px] border px-4 py-3.5 transition hover:-translate-y-px hover:!border-line-strong"
+      style={tint ? ({ "--tint": tint } as CSSProperties) : undefined}
+      className={cx(
+        "glass flex items-center gap-3 rounded-[18px] border px-4 py-3.5 transition hover:-translate-y-px hover:!border-line-strong",
+        tint && "tinted",
+      )}
     >
       {leading}
       <div className="min-w-0 flex-1">

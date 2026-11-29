@@ -90,12 +90,12 @@ export default async function WeekPage({ searchParams }: PageProps<"/vecka">) {
 
   return (
     <>
+      <PlanTabs active="vecka" />
       <PageHeader
         eyebrow={`Vecka ${isoWeekNumber(weekStart)} · ${formatDate(weekStart)}–${formatDate(addDays(weekStart, 6))}`}
         title="Veckans fokus"
         subtitle="Två minuter. Välj en riktning för veckan – du bestämmer."
       />
-      <PlanTabs active="vecka" />
       {tillagd && (
         <div className="mb-6">
           <FormMessage success="Situationen är tillagd i veckans fokus. Lägg gärna till hur du vill arbeta med den." />

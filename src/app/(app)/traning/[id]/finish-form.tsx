@@ -20,14 +20,14 @@ type Session = { id: string; outcome: string | null; reflection: string | null; 
  * Under träningen visas bara spelarens fokus. Utvärderingen öppnas när
  * spelaren själv vill – och sidan kan alltid stängas utan att spara.
  */
-export function SessionFinish({ session }: { session: Session }) {
+export function SessionFinish({ session, startOpen = false }: { session: Session; startOpen?: boolean }) {
   const done = Boolean(session.outcome);
-  const [open, setOpen] = useState(done);
+  const [open, setOpen] = useState(done || startOpen);
 
   if (!open) {
     return (
       <>
-        <div className="glass sticky bottom-[calc(env(safe-area-inset-bottom)+92px)] z-30 mt-6 grid gap-2.5 rounded-[22px] border !border-line-strong p-3.5 lg:bottom-4">
+        <div className="glass sticky bottom-[calc(env(safe-area-inset-bottom)+116px)] z-30 mt-6 grid gap-2.5 rounded-[22px] border !border-line-strong p-3.5 lg:bottom-4">
           <p className="text-sm text-muted">Är träningen slut? Utvärdera nu – eller stäng och gör det senare.</p>
           <div className="grid grid-cols-2 gap-2">
             <Button

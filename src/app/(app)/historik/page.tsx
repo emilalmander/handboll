@@ -116,8 +116,8 @@ export default async function HistoryPage({ searchParams }: PageProps<"/historik
 
   return (
     <>
-      <PageHeader eyebrow="Utveckling över tid" title="Historik" />
       <PlanTabs active="historik" />
+      <PageHeader eyebrow="Utveckling över tid" title="Historik" />
 
       {filter === "alla" && (oldSnapshot || oldFocus) && (
         <Card className="mb-8 border-sky/30">

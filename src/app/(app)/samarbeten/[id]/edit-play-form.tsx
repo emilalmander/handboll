@@ -12,7 +12,7 @@ export function EditPlayForm({ id, name, note }: { id: string; name: string; not
       <input type="hidden" name="id" value={id} />
       <div>
         <Label htmlFor={`name-${id}`}>Namn</Label>
-        <Input id={`name-${id}`} name="name" maxLength={60} defaultValue={name} />
+        <Input id={`name-${id}`} name="name" maxLength={60} defaultValue={name} data-required />
         <FieldError>{state.fieldErrors?.name}</FieldError>
       </div>
       <div>

@@ -40,6 +40,17 @@ export async function saveIdentityAnswer(formData: FormData) {
   redirect(next.startsWith("/plan") ? next : "/plan");
 }
 
+/** Alla frågor på en gång (redigering). */
+export async function saveIdentityAll(formData: FormData) {
+  const { supabase, userId } = await requireUser();
+  const shape = Object.fromEntries(identityKeys.map((k) => [k, optionalText(2000)])) as Record<IdentityKey, ReturnType<typeof optionalText>>;
+  const parsed = z.object(shape).safeParse(formObject(formData));
+  if (!parsed.success) redirect("/plan/identitet?alla=1");
+  await supabase.from("player_identity").upsert({ user_id: userId, ...parsed.data }, { onConflict: "user_id" });
+  revalidatePath("/", "layout");
+  redirect("/plan?identitet=sparad");
+}
+
 // ------------------------------------------------------------------ Styrkor, möjligheter, begränsningar
 const traitSchema = z.object({
   kind: z.enum(["strength", "opportunity", "limitation"]),
@@ -65,6 +76,15 @@ export async function archiveTrait(formData: FormData) {
     .update({ archived_at: new Date().toISOString() })
     .eq("id", id.data)
     .eq("user_id", userId);
+  revalidatePath("/", "layout");
+}
+
+/** Ångra: lägger tillbaka en borttagen styrka/möjlighet/begränsning. */
+export async function restoreTrait(formData: FormData) {
+  const { supabase, userId } = await requireUser();
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  await supabase.from("player_traits").update({ archived_at: null }).eq("id", id.data).eq("user_id", userId);
   revalidatePath("/", "layout");
 }
 

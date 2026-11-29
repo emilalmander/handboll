@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionForm } from "@/components/use-action-form";
-import { useEffect, useRef } from "react";
-import { addTrait, archiveTrait } from "@/lib/actions/plan";
+import { useEffect, useRef, useState } from "react";
+import { addTrait, archiveTrait, restoreTrait } from "@/lib/actions/plan";
 import { TRAIT_LABELS, type Approach } from "@/lib/labels";
 import { cx } from "@/components/ui";
 
@@ -15,10 +15,13 @@ const ring: Record<Approach, string> = {
   limitation: "focus-within:border-amber",
 };
 
-export function TraitList({ kind, traits }: { kind: Approach; traits: Trait[] }) {
+export function TraitList({ kind, traits, removed = [] }: { kind: Approach; traits: Trait[]; removed?: Trait[] }) {
   const [state, onSubmit, pending] = useActionForm(addTrait, {});
   const formRef = useRef<HTMLFormElement>(null);
   const label = TRAIT_LABELS[kind];
+  // Det man nyss tog bort – visas med "Ångra" tills man lägger tillbaka eller tar bort något annat.
+  const [justRemoved, setJustRemoved] = useState<Trait | null>(null);
+  const older = removed.filter((t) => t.id !== justRemoved?.id && !traits.some((a) => a.id === t.id));
 
   useEffect(() => {
     if (state.ok) formRef.current?.reset();
@@ -44,6 +47,7 @@ export function TraitList({ kind, traits }: { kind: Approach; traits: Trait[] })
                 <input type="hidden" name="id" value={t.id} />
                 <button
                   type="submit"
+                  onClick={() => setJustRemoved(t)}
                   aria-label={`Ta bort ${t.text}`}
                   title="Flytta till historiken"
                   className="grid h-6 w-6 place-items-center rounded-full text-faint hover:bg-surface-3 hover:text-text"
@@ -56,13 +60,31 @@ export function TraitList({ kind, traits }: { kind: Approach; traits: Trait[] })
         </ul>
       )}
 
-      <form ref={formRef} onSubmit={onSubmit} className={cx("mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface-2 pl-3", ring[kind])}>
+      {justRemoved && !traits.some((t) => t.id === justRemoved.id) && (
+        <form
+          action={restoreTrait}
+          onSubmit={() => setJustRemoved(null)}
+          className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-line-strong bg-surface-2 px-3 py-2 text-sm"
+          role="status"
+        >
+          <input type="hidden" name="id" value={justRemoved.id} />
+          <span className="min-w-0 truncate text-muted">
+            Borttagen: <span className="text-text">{justRemoved.text}</span>
+          </span>
+          <button type="submit" className="shrink-0 rounded-xl px-2.5 py-1 font-semibold text-lime hover:bg-white/5">
+            Ångra
+          </button>
+        </form>
+      )}
+
+      <form ref={formRef} onSubmit={onSubmit} data-nudge className={cx("mt-3 flex items-center gap-2 rounded-2xl border border-line bg-surface-2 pl-3", ring[kind])}>
         <input type="hidden" name="kind" value={kind} />
         <input
           name="text"
           maxLength={300}
           placeholder={label.placeholder}
           aria-label={`Lägg till ${label.title.toLowerCase()}`}
+          data-required
           className="h-11 min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-faint focus:outline-none"
         />
         <button
@@ -74,6 +96,30 @@ export function TraitList({ kind, traits }: { kind: Approach; traits: Trait[] })
         </button>
       </form>
       {state.fieldErrors?.text && <p className="mt-1.5 text-sm text-danger">{state.fieldErrors.text}</p>}
+
+      {older.length > 0 && (
+        <details className="group mt-3">
+          <summary className="cursor-pointer list-none text-sm text-faint hover:text-muted">
+            Borttagna ({older.length}) <span className="inline-block group-open:rotate-180">⌄</span>
+          </summary>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {older.map((t) => (
+              <li key={t.id}>
+                <form action={restoreTrait}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <button
+                    type="submit"
+                    title="Lägg tillbaka"
+                    className="flex items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 py-1 text-sm text-muted hover:border-lime hover:text-text"
+                  >
+                    <span aria-hidden>↺</span> {t.text}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

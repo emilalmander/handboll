@@ -52,6 +52,17 @@ export function getSituation(slug: string | null | undefined): Situation | undef
   return bySlug.get(slug);
 }
 
+/**
+ * En diskret färg per kategori så att listan inte blir en vägg av grå rutor.
+ * Kategorier som ligger bredvid varandra får olika nyanser.
+ */
+const CATEGORY_COLORS = ["#5cc8ff", "#c6f432", "#ffb547", "#b794ff", "#2dd4bf", "#ff8a5c", "#f472b6", "#7aa2ff"];
+
+export function categoryColor(key: string | null | undefined): string | undefined {
+  const i = CATEGORIES.findIndex((c) => c.key === key);
+  return i === -1 ? undefined : CATEGORY_COLORS[i % CATEGORY_COLORS.length];
+}
+
 export function getCategory(key: string | null | undefined): Category | undefined {
   if (!key) return undefined;
   return categoryByKey.get(key as CategoryKey);

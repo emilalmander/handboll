@@ -6,19 +6,20 @@ import { PlanTabs } from "@/components/plan-tabs";
 import { ButtonLink, Card, EmptyState, FormMessage, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { getWeekPlan } from "@/lib/data/activity";
-import { IDENTITY_QUESTIONS, getActiveFocus, getIdentity, getTraits, identityProgress } from "@/lib/data/plan";
+import { IDENTITY_QUESTIONS, getActiveFocus, getIdentity, getRemovedTraits, getTraits, identityProgress } from "@/lib/data/plan";
 import { isoWeekNumber, weekStartISO } from "@/lib/dates";
 import { APPROACH_ORDER } from "@/lib/labels";
 import { TraitList } from "./trait-list";
 
-export const metadata: Metadata = { title: "Min plan" };
+export const metadata: Metadata = { title: "Plan" };
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   await requireProfile();
-  const { avslutat } = await searchParams;
-  const [identity, traits, { main, complements }, week] = await Promise.all([
+  const { avslutat, identitet } = await searchParams;
+  const [identity, traits, removed, { main, complements }, week] = await Promise.all([
     getIdentity(),
     getTraits(),
+    getRemovedTraits(),
     getActiveFocus(),
     getWeekPlan(),
   ]);
@@ -27,14 +28,19 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
 
   return (
     <>
+      <PlanTabs active="plan" />
       <PageHeader
         eyebrow="Utvecklingsplan"
-        title="Min plan"
+        title="Plan"
         subtitle="Utveckla det du är bra på. Upptäck vad du kan bli ännu bättre på. Bygg bort det som begränsar dig."
       />
-      <PlanTabs active="plan" />
 
       {avslutat && <FormMessage success="Fokuset är avslutat och sparat i din historik." />}
+      {identitet === "sparad" && (
+        <div className="mb-5">
+          <FormMessage success="Din spelidentitet är sparad." />
+        </div>
+      )}
 
       <TwoCol
         main={
@@ -43,8 +49,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             <SectionTitle
               action={
                 progress > 0 && (
-                  <Link href="/plan/identitet" className="text-sm font-semibold text-muted hover:text-text">
-                    Redigera
+                  <Link href="/plan/identitet?alla=1" className="text-sm font-semibold text-muted hover:text-text">
+                    Redigera allt
                   </Link>
                 )
               }
@@ -64,8 +70,17 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             ) : (
               <Card className="grid gap-4">
                 {answered.map((q) => (
-                  <div key={q.key}>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-faint">{q.question}</p>
+                  <div key={q.key} className="group">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-faint">{q.question}</p>
+                      <Link
+                        href={`/plan/identitet?fraga=${q.key}`}
+                        aria-label={`Ändra svaret på: ${q.question}`}
+                        className="-my-1 shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-muted hover:bg-white/5 hover:text-text"
+                      >
+                        Ändra
+                      </Link>
+                    </div>
                     <p className="mt-1 whitespace-pre-line text-[15px]">{identity?.[q.key]}</p>
                   </div>
                 ))}
@@ -84,7 +99,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             <SectionTitle>Styrkor, möjligheter och begränsningar</SectionTitle>
             <div className="grid gap-3">
               {APPROACH_ORDER.map((kind) => (
-                <TraitList key={kind} kind={kind} traits={traits.filter((t) => t.kind === kind)} />
+                <TraitList
+                  key={kind}
+                  kind={kind}
+                  traits={traits.filter((t) => t.kind === kind)}
+                  removed={removed.filter((t) => t.kind === kind)}
+                />
               ))}
             </div>
           </>

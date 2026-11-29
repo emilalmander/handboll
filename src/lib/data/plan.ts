@@ -24,6 +24,19 @@ export async function getTraits(): Promise<Trait[]> {
   return data ?? [];
 }
 
+/** Senast borttagna styrkor/möjligheter/begränsningar – kan läggas tillbaka. */
+export async function getRemovedTraits(limit = 12): Promise<Trait[]> {
+  const { supabase, userId } = await requireUser();
+  const { data } = await supabase
+    .from("player_traits")
+    .select("*")
+    .eq("user_id", userId)
+    .not("archived_at", "is", null)
+    .order("archived_at", { ascending: false })
+    .limit(limit);
+  return data ?? [];
+}
+
 export async function getActiveFocus(): Promise<{ main: FocusArea | null; complements: FocusArea[] }> {
   const { supabase, userId } = await requireUser();
   const { data } = await supabase
