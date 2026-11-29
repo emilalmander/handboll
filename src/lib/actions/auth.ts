@@ -29,7 +29,7 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { display_name: parsed.data.display_name, privacy_ack: "true", role: "player" },
+      data: { display_name: parsed.data.display_name, privacy_ack: "true" },
       emailRedirectTo: `${await origin()}/auth/callback?next=/kom-igang`,
     },
   });

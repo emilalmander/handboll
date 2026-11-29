@@ -179,6 +179,20 @@ describe("en inloggad spelare kan inte ändra någon annans data", () => {
     expect(error?.code).toBe("42501");
   });
 
+  it("kan inte göra sig själv till tränare vid registrering", async () => {
+    const c = client();
+    const email = `roll-${Date.now()}@gameplan.test`;
+    const { data, error } = await c.auth.signUp({
+      email,
+      password: "gameplan123",
+      options: { data: { display_name: "Testar roll", privacy_ack: "true", role: "coach" } },
+    });
+    expect(error).toBeNull();
+    const { data: profile } = await c.from("profiles").select("role").eq("id", data.user!.id).single();
+    expect(profile?.role).toBe("player");
+    await c.rpc("delete_my_account");
+  });
+
   it("kan inte skriva egna ögonblicksbilder av identiteten", async () => {
     const { error } = await sam.from("identity_snapshots").insert({ user_id: SAM });
     expect(error?.code).toBe("42501");

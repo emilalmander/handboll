@@ -189,6 +189,12 @@ Helhetstest i en mobilwebbläsare (kräver `npm run dev` igång och en Chromium 
 
 3. Driftsätt. Appen behöver **ingen** service-/secret-nyckel – all åtkomst sker med användarens egen session och RLS.
 
+### 3. Bra att veta
+
+- **Gratisnivåerna räcker för ett lag.** Supabase pausar dock gratisprojekt som inte använts på en vecka (t.ex. under ett sommaruppehåll). Det går att starta igen i Supabase, eller så väljer man betalnivån.
+- **Installera på mobilen:** öppna adressen i Safari (iPhone) → Dela → *Lägg till på hemskärmen*, eller i Chrome (Android) → *Installera app*. Ingen App Store behövs.
+- **Konton och översikt:** alla konton syns i Supabase under *Authentication → Users*. Där kan man skicka om bekräftelsemejl och radera konton.
+
 ---
 
 ## Redigera situationsbanken

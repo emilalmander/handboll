@@ -111,4 +111,4 @@ Grundprincip: **tränaren får aldrig läsrättigheter till spelarens tabeller.*
 | `feedback_requests` (user_id, group_id, created_at, resolved_at) | "Jag vill ha återkoppling". |
 | `group_activity(group_id)` – `security definer`-funktion | Returnerar per spelare **endast** `active_this_week`, `has_week_plan` och `requested_feedback` – aldrig innehåll. Kontrollerar att anroparen är gruppens tränare. |
 
-Rollen `coach` finns redan i `profiles.role` och kan inte sättas av användaren själv (kolumnrättigheter). Integritetstesterna i `tests/rls/` bör utökas så att en tränare i samma grupp verifieras kunna se *ingenting* utöver ovanstående.
+Rollen `coach` finns redan i `profiles.role` och kan inte sättas av användaren själv: nya konton blir alltid `player` (även om något annat skickas med vid registreringen), och kolumnen går inte att uppdatera från appen. Tränarrollen ges av den som driver tjänsten, t.ex. i Supabase SQL-editor. Integritetstesterna i `tests/rls/` bör utökas så att en tränare i samma grupp verifieras kunna se *ingenting* utöver ovanstående.
