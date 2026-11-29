@@ -99,16 +99,21 @@ Så kopplas AI in:
 3. Låt `ReflectiveTextarea` anropa actionen (med den regelbaserade motorn som reserv om AI inte svarar).
 4. Fundera på dataminimering: skicka så lite personlig information som möjligt, och informera om det på `/om-dina-data`.
 
-## Etapp 3 – lag och tränare
+## Etapp 3 – lag och tränare (första delen byggd)
 
-Grundprincip: **tränaren får aldrig läsrättigheter till spelarens tabeller.** Därför behöver inga befintliga RLS-regler ändras. Förslag på tillägg:
+Grundprincip: **tränaren får aldrig läsrättigheter till spelarens tabeller.** Inga befintliga RLS-regler har ändrats.
+Migrering: `supabase/migrations/20261129140000_lag_och_tranare.sql`.
 
 | Tabell / funktion | Syfte |
 |---|---|
-| `groups` (id, name, coach_id, invite_code) | Tränaren skapar en grupp. RLS: tränaren ser sina grupper. |
-| `group_members` (group_id, user_id, joined_at) | Spelaren går med via inbjudningskod. Spelaren kan lämna själv. |
-| `shared_summaries` (id, user_id, group_id, content, status `draft`/`shared`, shared_at) | Appen föreslår en sammanfattning som spelaren granskar och redigerar. Tränaren kan bara läsa rader med `status = 'shared'` i sina grupper. |
-| `feedback_requests` (user_id, group_id, created_at, resolved_at) | "Jag vill ha återkoppling". |
-| `group_activity(group_id)` – `security definer`-funktion | Returnerar per spelare **endast** `active_this_week`, `has_week_plan` och `requested_feedback` – aldrig innehåll. Kontrollerar att anroparen är gruppens tränare. |
+| `groups` (id, coach_id, name, invite_code) | Tränaren skapar en grupp och får en kod på 8 tecken (inga lättförväxlade tecken). Bara konton med rollen `coach` kan skapa grupper. Tränaren och gruppens medlemmar ser gruppens namn. |
+| `group_members` (group_id, user_id, display_name, share_activity, share_focus, share_plays, joined_at) | Spelaren går med via `join_group(code, …)` och väljer själv vad som delas. Spelaren ändrar sina val och kan lämna. Tränaren ser medlemmarna och kan ta bort någon, men kan inte ändra spelarens val. Medlemmar ser inte varandra. |
+| `feedback_requests` (group_id, user_id, message, created_at, resolved_at) | "Jag vill ha återkoppling" – högst en öppen per spelare och grupp. Tränaren markerar som klar. Försvinner när spelaren lämnar. |
+| `group_overview(gid)` – `security definer` | Kontrollerar att anroparen är gruppens tränare. Returnerar per spelare **bara** det spelaren delar, läst i stunden: aktivitet (antal träningar/matcher den här veckan, senast aktiv, om veckan är planerad), fokus (rubrik och område för huvudfokus och kompletterande fokus) och samarbeten (medspelare med samarbeten som funkar eller testas). Reflektioner, anteckningar, utvärderingar, spelidentitet, styrkor och begränsningar returneras aldrig. |
+| `is_group_coach(gid)`, `is_group_member(gid)` | Hjälpfunktioner för reglerna (svarar ja/nej om den inloggade användaren), så att reglerna för grupper och medlemskap inte refererar till varandra i en loop. |
 
-Rollen `coach` finns redan i `profiles.role` och kan inte sättas av användaren själv: nya konton blir alltid `player` (även om något annat skickas med vid registreringen), och kolumnen går inte att uppdatera från appen. Tränarrollen ges av den som driver tjänsten, t.ex. i Supabase SQL-editor. Integritetstesterna i `tests/rls/` bör utökas så att en tränare i samma grupp verifieras kunna se *ingenting* utöver ovanstående.
+Rollen `coach` i `profiles.role` kan inte sättas av användaren själv: nya konton blir alltid `player` (även om något annat skickas med vid registreringen), och kolumnen går inte att uppdatera från appen. Tränarrollen ges av den som driver tjänsten – se `supabase/snippets/gor-till-tranare.sql`.
+
+Integritetstesterna i `tests/rls/tranare.test.ts` verifierar bland annat att tränaren inte kan läsa några spelartabeller, att översikten bara innehåller det som delas (och inget när delningen stängs av), att en annan tränare och spelare utanför gruppen inte ser något, att medlemmar inte ser varandra och att tränaren inte kan ändra spelarens val.
+
+Kvar: spelargranskade sammanfattningar (`shared_summaries`) och tränarappen för matchförberedelse.

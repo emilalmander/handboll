@@ -39,7 +39,8 @@ export async function requireProfile() {
   const { supabase, userId } = await requireUser();
   const profile = await getProfile();
   if (!profile) redirect("/logga-in");
-  if (!profile.onboarded_at) redirect("/kom-igang");
+  // Tränare har ingen spelarprofil att fylla i.
+  if (!profile.onboarded_at && profile.role !== "coach") redirect("/kom-igang");
   return { supabase, userId, profile };
 }
 

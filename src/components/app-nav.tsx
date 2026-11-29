@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
-import { BankIcon, HistoryIcon, HomeIcon, MatchIcon, PlanIcon, TeamIcon, TrainingIcon } from "./icons";
+import { BankIcon, BoardIcon, HistoryIcon, HomeIcon, MatchIcon, PlanIcon, TeamIcon, TrainingIcon, UserIcon } from "./icons";
 import { Logo } from "./logo";
 import { cx } from "./ui";
 
@@ -24,6 +24,16 @@ const ITEMS: Item[] = [
   { href: "/situationer", label: "Situationer", Icon: BankIcon, match: ["/situationer"] },
 ];
 
+/** Tränarens meny: lagen, situationsbanken och profilen. */
+const COACH_ITEMS: Item[] = [
+  { href: "/tranare", label: "Mina lag", Icon: BoardIcon, match: ["/tranare"] },
+  { href: "/situationer", label: "Situationer", Icon: BankIcon, match: ["/situationer"] },
+];
+const COACH_BOTTOM: Item[] = [
+  ...COACH_ITEMS,
+  { href: "/profil", label: "Profil", Icon: UserIcon, match: ["/profil"] },
+];
+
 function isActive(pathname: string, prefixes: string[]) {
   return prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
@@ -32,15 +42,19 @@ function isActive(pathname: string, prefixes: string[]) {
  * Mobil och surfplatta: en flytande glas-pill längst ner (tummens zon).
  * Döljs på dator där sidomenyn tar över.
  */
-export function BottomNav() {
+export function BottomNav({ coach = false }: { coach?: boolean }) {
   const pathname = usePathname();
+  const items = coach ? COACH_BOTTOM : ITEMS;
   return (
     <nav
       aria-label="Huvudmeny"
-      className="glass fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 z-40 w-[min(600px,calc(100%-16px))] -translate-x-1/2 rounded-[26px] border !border-line-strong p-1 lg:hidden"
+      className={cx(
+        "glass fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 z-40 -translate-x-1/2 rounded-[26px] border !border-line-strong p-1 lg:hidden",
+        coach ? "w-[min(360px,calc(100%-16px))]" : "w-[min(600px,calc(100%-16px))]",
+      )}
     >
-      <ul className="grid grid-cols-6">
-        {ITEMS.map(({ href, label, Icon, match }) => {
+      <ul className={cx("grid", coach ? "grid-cols-3" : "grid-cols-6")}>
+        {items.map(({ href, label, Icon, match }) => {
           const active = isActive(pathname, match);
           const accent = href === "/match" ? "text-ember" : "text-lime";
           return (
@@ -72,8 +86,9 @@ const SIDE_ITEMS: Item[] = [
 ];
 
 /** Dator (≥ 1024 px): fast glas-sidomeny till vänster. */
-export function SideNav({ name, initial }: { name: string; initial: string }) {
+export function SideNav({ name, initial, coach = false }: { name: string; initial: string; coach?: boolean }) {
   const pathname = usePathname();
+  const items = coach ? COACH_ITEMS : SIDE_ITEMS;
   const profileActive = isActive(pathname, ["/profil"]);
   return (
     <aside
@@ -85,7 +100,7 @@ export function SideNav({ name, initial }: { name: string; initial: string }) {
       </Link>
       <nav aria-label="Huvudmeny">
         <ul className="grid gap-1">
-          {SIDE_ITEMS.map(({ href, label, Icon, match }) => {
+          {items.map(({ href, label, Icon, match }) => {
             const active = isActive(pathname, match);
             const accent = href === "/match" ? "text-ember" : "text-lime";
             return (
@@ -122,7 +137,7 @@ export function SideNav({ name, initial }: { name: string; initial: string }) {
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{name}</span>
-            <span className="block text-xs text-faint">Profil och data</span>
+            <span className="block text-xs text-faint">{coach ? "Tränare · profil" : "Profil och data"}</span>
           </span>
         </Link>
       </div>

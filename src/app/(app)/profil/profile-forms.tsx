@@ -5,7 +5,7 @@ import { useActionForm } from "@/components/use-action-form";
 import { HandednessPicker, PositionsPicker } from "@/components/positions-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { FieldError, FormMessage, Input, Label, Select } from "@/components/ui";
-import { deleteAccount, saveProfile } from "@/lib/actions/profile";
+import { deleteAccount, saveDisplayName, saveProfile } from "@/lib/actions/profile";
 import { ATTACK_POSITIONS, DEFENSE_POSITIONS } from "@/lib/positions";
 
 type ProfileDefaults = {
@@ -67,6 +67,26 @@ export function ProfileForm({ profile }: { profile: ProfileDefaults }) {
       </div>
       <FormMessage error={state.error} success={state.message} />
       <SubmitButton pending={pending} size="lg">Spara profil</SubmitButton>
+    </form>
+  );
+}
+
+/** Tränarens profil: bara namnet. */
+export function NameForm({ displayName }: { displayName: string }) {
+  const [state, onSubmit, pending] = useActionForm(saveDisplayName, {});
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      <div>
+        <Label htmlFor="display_name" hint="Syns inte för spelarna – de ser gruppens namn.">
+          Namn
+        </Label>
+        <Input id="display_name" name="display_name" defaultValue={displayName} maxLength={60} />
+        <FieldError>{state.fieldErrors?.display_name}</FieldError>
+      </div>
+      <FormMessage error={state.error} success={state.ok ? state.message : null} />
+      <SubmitButton pending={pending} className="justify-self-start">
+        Spara namn
+      </SubmitButton>
     </form>
   );
 }

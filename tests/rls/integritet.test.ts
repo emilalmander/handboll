@@ -32,6 +32,9 @@ const TABLES = [
   "teammates",
   "teammate_plays",
   "play_tries",
+  "groups",
+  "group_members",
+  "feedback_requests",
 ] as const;
 
 type Client = SupabaseClient<Database>;

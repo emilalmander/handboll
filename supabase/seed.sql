@@ -1,10 +1,14 @@
 -- =====================================================================
 -- GAMEPLAN – testdata för lokal utveckling
 --
--- Skapar två testkonton (lösenord: gameplan123):
---   spelare@gameplan.test  – "Alex", vänsterhänt högernia, med ifylld plan
+-- Skapar testkonton (lösenord: gameplan123):
+--   spelare@gameplan.test  – "Alex", vänsterhänt högernia, med ifylld plan.
+--                             Med i tränarens grupp och delar allt.
 --   annan@gameplan.test    – "Sam", används för att kontrollera att data
---                             inte läcker mellan konton
+--                             inte läcker mellan konton (inte med i någon grupp)
+--   tranare@gameplan.test  – "Kim", tränare för gruppen "F13 Testlaget"
+--                             (kod TEST-2345)
+--   tranare2@gameplan.test – "Robin", tränare utan grupper (för integritetstester)
 --
 -- Körs automatiskt vid `npx supabase db reset`. Använd aldrig i produktion.
 -- =====================================================================
@@ -13,6 +17,9 @@ do $$
 declare
   alex uuid := '11111111-1111-4111-8111-111111111111';
   sam uuid := '22222222-2222-4222-8222-222222222222';
+  kim uuid := '33333333-3333-4333-8333-333333333333';
+  robin uuid := '44444444-4444-4444-8444-444444444444';
+  test_group uuid := '55555555-5555-4555-8555-555555555555';
   monday date := date_trunc('week', current_date)::date;
   main_focus uuid := gen_random_uuid();
   comp_attack uuid := gen_random_uuid();
@@ -29,7 +36,9 @@ begin
   for u in
     select * from (values
       (alex, 'spelare@gameplan.test', 'Alex'),
-      (sam, 'annan@gameplan.test', 'Sam')
+      (sam, 'annan@gameplan.test', 'Sam'),
+      (kim, 'tranare@gameplan.test', 'Kim'),
+      (robin, 'tranare2@gameplan.test', 'Robin')
     ) as t(id, email, name)
   loop
     insert into auth.users (
@@ -220,5 +229,14 @@ begin
     returning id
   )
   insert into public.teammate_plays (user_id, teammate_id, name) select sam, tm.id, 'HEMLIGT: Sams samarbete' from tm;
+
+  -- ---------------------------------------------------------- Tränare
+  -- Tränarrollen kan bara ges av den som driver tjänsten (som här, med SQL).
+  update public.profiles set role = 'coach', onboarded_at = now() - interval '60 days' where id in (kim, robin);
+  insert into public.groups (id, coach_id, name, invite_code) values (test_group, kim, 'F13 Testlaget', 'TEST2345');
+  insert into public.group_members (group_id, user_id, display_name, share_activity, share_focus, share_plays, joined_at)
+  values (test_group, alex, 'Alex #10', true, true, true, now() - interval '20 days');
+  insert into public.feedback_requests (group_id, user_id, message, created_at)
+  values (test_group, alex, 'Kan vi prata om när jag ska gå på kanten i stället för att skjuta?', now() - interval '1 day');
 end;
 $$;

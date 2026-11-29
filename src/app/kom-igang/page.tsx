@@ -10,6 +10,7 @@ export default async function OnboardingPage() {
   await requireUser();
   const profile = await getProfile();
   if (!profile) redirect("/logga-in");
+  if (profile.role === "coach") redirect("/tranare");
   if (profile.onboarded_at) redirect("/hem");
 
   return (

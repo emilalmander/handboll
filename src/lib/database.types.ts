@@ -37,6 +37,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"feedback_requests": {
+                  Row: {
+                    "created_at": string,"group_id": string,"id": string,"message": string | null,"resolved_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"id"?: string,"message"?: string | null,"resolved_at"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"id"?: string,"message"?: string | null,"resolved_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_requests_group_id_user_id_fkey"
+      columns: ["group_id","user_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","user_id"]
+    }
+                  ]
                 },"focus_areas": {
                   Row: {
                     "approach": string | null,"area": string,"created_at": string,"custom_situation_id": string | null,"end_reflection": string | null,"ended_at": string | null,"how": string | null,"id": string,"level": string,"review_on": string | null,"situation_slug": string | null,"started_on": string,"title": string,"updated_at": string,"user_id": string,"what": string | null,"why": string | null
@@ -56,6 +76,40 @@ isOneToOne: false
       referencedRelation: "custom_situations"
       referencedColumns: ["id","user_id"]
     }
+                  ]
+                },"group_members": {
+                  Row: {
+                    "display_name": string,"group_id": string,"joined_at": string,"share_activity": boolean,"share_focus": boolean,"share_plays": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "display_name": string,"group_id": string,"joined_at"?: string,"share_activity"?: boolean,"share_focus"?: boolean,"share_plays"?: boolean,"user_id"?: string
+                  }
+                  Update: {
+                    "display_name"?: string,"group_id"?: string,"joined_at"?: string,"share_activity"?: boolean,"share_focus"?: boolean,"share_plays"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"groups": {
+                  Row: {
+                    "coach_id": string,"created_at": string,"id": string,"invite_code": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coach_id"?: string,"created_at"?: string,"id"?: string,"invite_code": string,"name": string
+                  }
+                  Update: {
+                    "coach_id"?: string,"created_at"?: string,"id"?: string,"invite_code"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"identity_snapshots": {
                   Row: {
@@ -348,6 +402,20 @@ isOneToOne: false
                            },
 "export_my_data":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"group_overview":
+{ Args: { "gid": string }; Returns: {
+              "display_name": string,"focus": Json,"has_week_plan": boolean,"joined_at": string,"last_active": string,"matches_this_week": number,"plays": Json,"share_activity": boolean,"share_focus": boolean,"share_plays": boolean,"trainings_this_week": number,"user_id": string
+            }[]
+                           },
+"is_group_coach":
+{ Args: { "gid": string }; Returns: boolean
+                           },
+"is_group_member":
+{ Args: { "gid": string }; Returns: boolean
+                           },
+"join_group":
+{ Args: { "activity"?: boolean,"code": string,"focus"?: boolean,"member_name"?: string,"plays"?: boolean }; Returns: string
                            },
 "promote_focus":
 { Args: { "target": string }; Returns: undefined

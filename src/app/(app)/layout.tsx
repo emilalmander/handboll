@@ -13,7 +13,8 @@ import { requireProfile } from "@/lib/auth";
  */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const { profile } = await requireProfile();
-  const name = profile.display_name || "Spelare";
+  const coach = profile.role === "coach";
+  const name = profile.display_name || (coach ? "Tränare" : "Spelare");
   const initial = name.slice(0, 1).toUpperCase();
 
   return (
@@ -32,13 +33,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <SideNav name={name} initial={initial} />
+      <SideNav name={name} initial={initial} coach={coach} />
       <div className="lg:pl-[264px]">
         <main className="mx-auto max-w-xl px-4 pb-32 pt-6 sm:px-6 md:max-w-[840px] lg:max-w-[1120px] lg:px-8 lg:pb-16 lg:pt-8">
           {children}
         </main>
       </div>
-      <BottomNav />
+      <BottomNav coach={coach} />
     </div>
   );
 }

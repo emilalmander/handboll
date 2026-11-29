@@ -11,7 +11,7 @@ export function ShirtBadge({
 }: {
   number: number | null;
   name: string | null;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
 }) {
   const text = number !== null ? String(number) : (name ?? "?").slice(0, 1).toUpperCase();
   return (
@@ -19,7 +19,11 @@ export function ShirtBadge({
       aria-hidden
       className={cx(
         "btn-glass grid shrink-0 place-items-center font-display font-extrabold leading-none text-lime",
-        size === "lg" ? "h-16 w-16 rounded-[20px] text-[34px]" : "h-12 w-12 rounded-2xl text-2xl",
+        size === "lg"
+          ? "h-16 w-16 rounded-[20px] text-[34px]"
+          : size === "sm"
+            ? "h-9 w-9 rounded-xl text-lg"
+            : "h-12 w-12 rounded-2xl text-2xl",
       )}
     >
       {text}

@@ -68,6 +68,19 @@ export function TeamIcon(p: IconProps) {
   );
 }
 
+/** Lag (tränare): taktiktavla */
+export function BoardIcon(p: IconProps) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="4" y="4" width="16" height="17" rx="2" />
+      <path d="M9 2.5h6v3H9z" />
+      <path d="m8 10 2.5 2.5M10.5 10 8 12.5" />
+      <circle cx="15.5" cy="15.5" r="1.8" />
+      <path d="M10 15.5h3.2M12 12.5l1.5 1.5" />
+    </svg>
+  );
+}
+
 /** Situationsbank: kort */
 export function BankIcon(p: IconProps) {
   return (

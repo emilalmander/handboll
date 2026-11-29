@@ -39,8 +39,10 @@ export default function PrivacyPage() {
             behörighetsregler – inte bara genom att gömma saker i appen.
           </p>
           <p className="mt-2 text-muted">
-            När lag- och tränarfunktioner införs kommer en tränare aldrig att få automatisk tillgång till dina svar.
-            Tränaren ser bara det du själv aktivt väljer att dela, efter att du har granskat det.
+            Går du med i ett lag (Profil → Mina lag) väljer du själv vad tränaren får se: din aktivitet (antal
+            träningar och matcher), rubrikerna på dina fokus och/eller dina samarbeten. Du kan ändra valen eller
+            lämna laget när som helst – då ser tränaren ingenting längre. Reflektioner, anteckningar, utvärderingar,
+            din spelidentitet, styrkor och begränsningar delas aldrig. Andra spelare i laget ser inte vad du delar.
           </p>
         </section>
 

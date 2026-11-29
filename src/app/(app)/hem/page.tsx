@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { FocusBadges, MainFocusCard } from "@/components/focus";
 import { ArrowRightIcon, MatchIcon, TrainingIcon } from "@/components/icons";
 import { NudgeCard } from "@/components/nudge-card";
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: "Hem" };
 
 export default async function HomePage({ searchParams }: PageProps<"/hem">) {
   const { profile } = await requireProfile();
+  if (profile.role === "coach") redirect("/tranare");
   const { vecka } = await searchParams;
   const today = todayISO();
   const [{ main, complements }, week, nextMatch, open, sessions, dismissals, unreflected, identity] = await Promise.all([

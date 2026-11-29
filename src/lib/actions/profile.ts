@@ -79,3 +79,18 @@ export async function deleteAccount(_prev: ActionState, formData: FormData): Pro
   await supabase.auth.signOut();
   redirect("/?raderad=1");
 }
+
+const nameSchema = z.object({
+  display_name: z.string().trim().min(1, "Skriv ditt namn.").max(60, "Max 60 tecken."),
+});
+
+/** Tränare har ingen spelarprofil – bara namnet går att ändra. */
+export async function saveDisplayName(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, userId } = await requireUser();
+  const parsed = nameSchema.safeParse({ display_name: formData.get("display_name") ?? "" });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", userId);
+  if (error) return { error: dbErrorMessage(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Namnet är sparat." };
+}
