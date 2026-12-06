@@ -6,6 +6,7 @@ import {
   SITUATIONS,
   categoriesForSide,
   getCategory,
+  hasPositionsFor,
   isRelevantFor,
   pickInspiration,
   searchSituations,
@@ -32,11 +33,15 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
   const sp = await searchParams;
   const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
   const tab = TABS.find((t) => t.key === str(sp.flik)) ?? TABS[0];
-  const showAll = str(sp.alla) === "1";
   const q = str(sp.q).slice(0, 80);
   const valj = str(sp.valj);
   const niva = str(sp.niva);
   const player = playerContext(profile);
+  // "Mina positioner" finns bara när man har positioner på fliken. Utan positioner
+  // (t.ex. tränare) visas alla situationer direkt i stället för en tom lista.
+  const canFilter = tab.side ? hasPositionsFor(tab.side, player) : false;
+  const chosenAll = str(sp.alla) === "1";
+  const showAll = chosenAll || !canFilter;
 
   // Behåll valläge (t.ex. "välj situation för nytt fokus") i alla länkar.
   const keep = new URLSearchParams();
@@ -50,7 +55,9 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
   const detailHref = (slug: string) => `/situationer/${slug}${keep.size ? `?${keep.toString()}` : ""}`;
 
   const customs = tab.key === "egna" || q ? await getCustomSituations() : [];
-  const inspiration = pickInspiration(situationsFor(player), `${profile.id}-${todayISO()}`, 3);
+  const mine = situationsFor(player);
+  const hasAnyPositions = hasPositionsFor("attack", player) || hasPositionsFor("defense", player);
+  const inspiration = pickInspiration(hasAnyPositions ? mine : SITUATIONS, `${profile.id}-${todayISO()}`, 3);
 
   let results = SITUATIONS.filter((s) => (showAll ? true : isRelevantFor(s, player)));
   if (q) results = searchSituations(results, q);
@@ -101,7 +108,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         {valj && <input type="hidden" name="valj" value={valj} />}
         {niva && <input type="hidden" name="niva" value={niva} />}
         <input type="hidden" name="flik" value={tab.key} />
-        {showAll && <input type="hidden" name="alla" value="1" />}
+        {chosenAll && <input type="hidden" name="alla" value="1" />}
         <label className="sr-only" htmlFor="q">
           Sök situation
         </label>
@@ -118,7 +125,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         {TABS.map((t) => (
           <Link
             key={t.key}
-            href={withKeep({ flik: t.key, q, alla: showAll ? "1" : "" })}
+            href={withKeep({ flik: t.key, q, alla: chosenAll ? "1" : "" })}
             aria-current={t.key === tab.key ? "page" : undefined}
             className={cx(
               "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition",
@@ -130,7 +137,7 @@ export default async function SituationsPage({ searchParams }: PageProps<"/situa
         ))}
       </nav>
 
-      {tab.side && tab.side !== "general" && (
+      {canFilter && tab.side !== "general" && (
         <div className="mb-6 flex items-center gap-2 text-sm">
           <span className="text-muted">Visar:</span>
           <Link

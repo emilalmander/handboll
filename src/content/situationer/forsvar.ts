@@ -286,10 +286,10 @@ export const forsvar: Situation[] = [
   // ---------------------------------------------------------------- Samarbete och kommunikation
   {
     slug: "overlamning-vid-kryss",
-    title: "Överlämning när anfallarna kryssar",
+    title: "Överlämning när anfallarna växlar",
     category: "forsvar-samarbete",
     positions: [...FALTSPELARE_FORSVAR],
-    description: "Två anfallare kryssar framför dig och din medspelare.",
+    description: "Två anfallare växlar framför dig och din medspelare.",
     questions: [
       "Ska ni byta eller följa med?",
       "Vem bestämmer – och hur?",

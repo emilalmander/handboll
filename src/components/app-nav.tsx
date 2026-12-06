@@ -23,9 +23,17 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 /**
  * Appens delar. Varje del har en startsida och kan ha undersidor; menyn kommer
- * ihåg senaste sidan i varje del (se useRemembered).
+ * ihåg senaste sidan i varje del (se useRemembered), utom där `remember` är false.
  */
-type Section = { key: string; href: string; label: string; Icon: Icon; match: string[]; accent?: "ember" };
+type Section = {
+  key: string;
+  href: string;
+  label: string;
+  Icon: Icon;
+  match: string[];
+  accent?: "ember";
+  remember?: false;
+};
 
 const S = {
   hem: { key: "hem", href: "/hem", label: "Hem", Icon: HomeIcon, match: ["/hem"] },
@@ -34,7 +42,15 @@ const S = {
   samarbeten: { key: "samarbeten", href: "/samarbeten", label: "Samarbeten", Icon: TeamIcon, match: ["/samarbeten"] },
   // Plan, Veckan och Historik är flikar i samma del.
   plan: { key: "plan", href: "/plan", label: "Plan", Icon: PlanIcon, match: ["/plan", "/vecka", "/historik"] },
-  situationer: { key: "situationer", href: "/situationer", label: "Situationer", Icon: BankIcon, match: ["/situationer"] },
+  // Situationsbanken öppnas alltid från början, inte i den situation man senast läste.
+  situationer: {
+    key: "situationer",
+    href: "/situationer",
+    label: "Situationer",
+    Icon: BankIcon,
+    match: ["/situationer"],
+    remember: false,
+  },
   profil: { key: "profil", href: "/profil", label: "Profil", Icon: UserIcon, match: ["/profil"] },
   tranare: { key: "tranare", href: "/tranare", label: "Mina lag", Icon: BoardIcon, match: ["/tranare"] },
 } satisfies Record<string, Section>;
@@ -70,7 +86,7 @@ function useRemembered(pathname: string) {
   // Spara sidan man är på som senast besökta i sin del.
   useEffect(() => {
     const saved = parse(readStore());
-    for (const s of ALL) if (inSection(pathname, s)) saved[s.key] = pathname;
+    for (const s of ALL) if (s.remember !== false && inSection(pathname, s)) saved[s.key] = pathname;
     try {
       sessionStorage.setItem(STORE, JSON.stringify(saved));
     } catch {
@@ -80,7 +96,7 @@ function useRemembered(pathname: string) {
   }, [pathname]);
 
   const memory = useMemo(() => parse(raw), [raw]);
-  return (s: Section) => (inSection(pathname, s) ? s.href : (memory[s.key] ?? s.href));
+  return (s: Section) => (inSection(pathname, s) || s.remember === false ? s.href : (memory[s.key] ?? s.href));
 }
 
 const listeners = new Set<() => void>();

@@ -171,9 +171,9 @@ await check("Matchplan med spelstart och kopplad anteckning", async () => {
 
   await page.getByLabel("Spelstartens namn").fill("Blå");
   const playsSection = page.locator("details", { hasText: "Våra spelstarter" });
-  await playsSection.locator("textarea[name=content]").fill("Kryss V9–M9, linjen spärrar.");
+  await playsSection.locator("textarea[name=content]").fill("Växel V9–M9, linjen spärrar.");
   await playsSection.getByRole("button", { name: "Lägg till" }).click();
-  await page.getByText("Kryss V9–M9, linjen spärrar.").waitFor();
+  await page.getByText("Växel V9–M9, linjen spärrar.").waitFor();
 
   const edges = page.locator("details", { hasText: "Medspelares fördelar" });
   await edges.locator("summary").click();

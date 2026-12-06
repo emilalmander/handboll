@@ -153,7 +153,7 @@ begin
   values (next_match, alex, current_date + 3, 'IK Norrsken', 'away', main_focus,
     'Aktiva fötter i försvaret och våga skottfinten när 2:an kliver.');
   insert into public.match_notes (id, match_id, user_id, category, title, content, position) values
-    (play_a, next_match, alex, 'our_plays', 'Spelstart "Blå"', 'Kryss V9–M9, linjespelaren spärrar för H9.', 0),
+    (play_a, next_match, alex, 'our_plays', 'Spelstart "Blå"', 'Växel V9–M9, linjespelaren spärrar för H9.', 0),
     (play_b, next_match, alex, 'our_plays', 'Spelstart "Röd"', 'V6 löper in, två linjespelare.', 1);
   insert into public.match_notes (match_id, user_id, category, title, content, linked_note_id, position) values
     (next_match, alex, 'opp_patterns', null, 'Spelar mycket rundgång och anfallen kommer ofta mot vår högertrea.', null, 0),

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCategory, getSituation, isRelevantFor } from "@/content/situationer";
+import { getCategory, getSituation, hasPositionsFor, isRelevantFor } from "@/content/situationer";
 import { SituationActions } from "@/components/situation-actions";
 import { SituationBadges, situationPositionText } from "@/components/situation-meta";
 import { Card, PageHeader, SectionTitle, TwoCol } from "@/components/ui";
@@ -20,7 +20,10 @@ export default async function SituationPage({ params, searchParams }: PageProps<
   if (!situation) notFound();
   const valj = sp.valj === "fokus";
   const niva = typeof sp.niva === "string" ? sp.niva : "";
-  const relevant = isRelevantFor(situation, playerContext(profile));
+  const player = playerContext(profile);
+  // Bara den som har positioner på sidan kan vara "utanför" dem (inte t.ex. en tränare).
+  const side = getCategory(situation.category)?.side ?? "general";
+  const outside = hasPositionsFor(side, player) && !isRelevantFor(situation, player);
 
   return (
     <>
@@ -35,7 +38,7 @@ export default async function SituationPage({ params, searchParams }: PageProps<
       <SituationBadges situation={situation} />
       <p className="mt-3 text-sm text-muted">
         {situationPositionText(situation)}
-        {!relevant && " · utanför dina positioner"}
+        {outside && " · utanför dina positioner"}
       </p>
 
       <p className="mt-6 text-[17px] leading-relaxed">{situation.description}</p>
