@@ -3,7 +3,7 @@
 import { useActionForm } from "@/components/use-action-form";
 import { useEffect, useRef, useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
-import { FieldError, FormMessage, Label, Select, Textarea } from "@/components/ui";
+import { FieldError, FormMessage, Label, Textarea, cx } from "@/components/ui";
 import { addMatchNote, updateMatchFocus } from "@/lib/actions/activity";
 
 export function MatchFocusForm({
@@ -18,26 +18,49 @@ export function MatchFocusForm({
   myFocus: string | null;
 }) {
   const [state, onSubmit, pending] = useActionForm(updateMatchFocus, {});
+  const [linked, setLinked] = useState(focusAreaId ?? "");
+  // Man skriver sitt fokus direkt. Fokusområdena är bara snabbval att koppla till.
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       <input type="hidden" name="id" value={matchId} />
-      {focusOptions.length > 0 && (
-        <div>
-          <Label htmlFor="focus_area_id">Fokusområde</Label>
-          <Select id="focus_area_id" name="focus_area_id" defaultValue={focusAreaId ?? ""}>
-            <option value="">Inget särskilt</option>
-            {focusOptions.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.title}
-              </option>
-            ))}
-          </Select>
-        </div>
-      )}
+      <input type="hidden" name="focus_area_id" value={linked} />
       <div>
         <Label htmlFor="my_focus">Mitt fokus i matchen</Label>
-        <Textarea id="my_focus" name="my_focus" rows={2} defaultValue={myFocus ?? ""} />
+        <Textarea
+          id="my_focus"
+          name="my_focus"
+          rows={3}
+          defaultValue={myFocus ?? ""}
+          placeholder="Vad vill du fokusera på i matchen?"
+        />
       </div>
+      {focusOptions.length > 0 && (
+        <fieldset>
+          <legend className="mb-2 text-[15px] font-semibold">
+            Koppla till fokusområde
+            <span className="ml-1.5 text-xs font-normal text-faint">frivilligt</span>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {focusOptions.map((f) => {
+              const on = linked === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setLinked(on ? "" : f.id)}
+                  className={cx(
+                    "max-w-full truncate rounded-full border px-4 py-2 text-sm font-semibold transition",
+                    on ? "border-lime bg-lime text-lime-ink" : "border-line bg-surface-2 text-muted hover:text-text",
+                  )}
+                >
+                  {f.title}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
       <FormMessage error={state.error} success={state.message} />
       <SubmitButton pending={pending} variant="secondary" size="sm" className="justify-self-start">
         Spara fokus
