@@ -257,6 +257,50 @@ describe("återkoppling", () => {
     await kim.from("feedback_requests").update({ resolved_at: null }).eq("id", open!.id);
   });
 
+  it("tränaren kan svara, och databasen sätter svarstiden", async () => {
+    const { data: open } = await alex.from("feedback_requests").select("id").is("resolved_at", null).single();
+
+    // Svarstiden går inte att skriva själv.
+    const forged = await kim.from("feedback_requests").update({ reply: "Hej", replied_at: "2000-01-01T00:00:00Z" }).eq("id", open!.id);
+    expect(forged.error?.code).toBe("42501");
+
+    const before = Date.now();
+    const { data, error } = await kim
+      .from("feedback_requests")
+      .update({ reply: "  Vi pratar på torsdag.  " })
+      .eq("id", open!.id)
+      .select("reply, replied_at")
+      .single();
+    expect(error).toBeNull();
+    expect(data?.reply).toBe("Vi pratar på torsdag.");
+    expect(new Date(data!.replied_at!).getTime()).toBeGreaterThan(before - 60_000);
+
+    // Spelaren ser svaret.
+    const seen = await alex.from("feedback_requests").select("reply").eq("id", open!.id).single();
+    expect(seen.data?.reply).toBe("Vi pratar på torsdag.");
+
+    // Ett tomt svar tar bort svaret och svarstiden. Återställer seed-läget.
+    const cleared = await kim.from("feedback_requests").update({ reply: " " }).eq("id", open!.id).select("reply, replied_at").single();
+    expect(cleared.data).toEqual({ reply: null, replied_at: null });
+  });
+
+  it("spelaren kan inte svara sig själv, och en annan tränare kan inte svara", async () => {
+    const { data: open } = await alex.from("feedback_requests").select("id").is("resolved_at", null).single();
+    const own = await alex.from("feedback_requests").update({ reply: "Bra jobbat!" }).eq("id", open!.id).select("id");
+    expect(own.data ?? []).toHaveLength(0);
+    const other = await robin.from("feedback_requests").update({ reply: "Hej från ett annat lag" }).eq("id", open!.id).select("id");
+    expect(other.data ?? []).toHaveLength(0);
+    const { data } = await kim.from("feedback_requests").select("reply").eq("id", open!.id).single();
+    expect(data?.reply).toBeNull();
+  });
+
+  it("andra ser varken frågan eller svaret", async () => {
+    for (const c of [sam, robin]) {
+      const { data } = await c.from("feedback_requests").select("*");
+      expect(data ?? []).toEqual([]);
+    }
+  });
+
   it("tränaren kan inte skriva återkoppling i spelarens namn", async () => {
     const { error } = await kim.from("feedback_requests").insert({ group_id: GROUP, message: "Låtsas" });
     expect(error).not.toBeNull();

@@ -28,7 +28,7 @@ export function NudgeCard({ nudge }: { nudge: Nudge }) {
         <form action={dismissNudge}>
           <input type="hidden" name="key" value={nudge.key} />
           <button type="submit" className="h-9 rounded-xl px-3 text-sm font-semibold text-muted hover:text-text">
-            Inte nu
+            {nudge.dismissLabel ?? "Inte nu"}
           </button>
         </form>
       </div>

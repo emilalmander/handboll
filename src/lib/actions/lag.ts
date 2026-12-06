@@ -96,13 +96,37 @@ export async function removeMember(formData: FormData) {
   revalidatePath(`/tranare/${group_id}`);
 }
 
-export async function resolveFeedback(formData: FormData) {
+const replySchema = z.object({
+  id: z.uuid(),
+  group_id: z.uuid(),
+  intent: z.enum(["reply", "done"]).catch("reply"),
+  reply: optionalText(1000),
+});
+
+/**
+ * Tränaren svarar på en begäran om återkoppling ("reply") eller markerar den
+ * som klar utan svar ("done"). Båda flyttar den till historiken under spelaren.
+ * Ett svar kan också skrivas eller ändras i efterhand.
+ */
+export async function replyToFeedback(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireCoach();
-  const id = z.uuid().parse(formData.get("id"));
-  const group_id = z.uuid().parse(formData.get("group_id"));
-  await supabase.from("feedback_requests").update({ resolved_at: new Date().toISOString() }).eq("id", id);
+  const parsed = replySchema.safeParse(formObject(formData));
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  const { id, group_id, intent, reply } = parsed.data;
+  if (intent === "reply" && !reply) return { fieldErrors: { reply: "Skriv ett svar." } };
+
+  const { data: current } = await supabase.from("feedback_requests").select("resolved_at").eq("id", id).maybeSingle();
+  if (!current) return { error: "Hittade inte frågan." };
+  const changes: { resolved_at?: string; reply?: string | null } = {};
+  if (!current.resolved_at) changes.resolved_at = new Date().toISOString();
+  if (intent === "reply") changes.reply = reply;
+
+  const { data: saved, error } = await supabase.from("feedback_requests").update(changes).eq("id", id).select("id");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!saved?.length) return { error: "Det gick inte att spara. Ladda om sidan och försök igen." };
   revalidatePath(`/tranare/${group_id}`);
   revalidatePath("/tranare");
+  return { ok: true, message: intent === "reply" ? "Svaret är skickat." : "Markerad som klar." };
 }
 
 // =====================================================================

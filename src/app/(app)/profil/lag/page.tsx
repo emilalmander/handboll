@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, Card, FormMessage, PageHeader, SectionTitle, buttonClass } from "@/components/ui";
+import { Badge, Card, FormMessage, PageHeader, SectionTitle, buttonClass, cx } from "@/components/ui";
 import { leaveGroup, withdrawFeedback } from "@/lib/actions/lag";
 import { requireProfile } from "@/lib/auth";
-import { getMyMemberships } from "@/lib/data/lag";
+import { getMyMemberships, type FeedbackRequest } from "@/lib/data/lag";
 import { relativeDay } from "@/lib/dates";
 import { SHARE_OPTIONS } from "@/lib/lag";
 import { FeedbackForm, JoinGroupForm, SharingForm } from "./lag-forms";
@@ -49,6 +49,8 @@ export default async function MyTeamsPage({ searchParams }: PageProps<"/profil/l
                 Du visas som <strong className="text-text">{m.display_name}</strong>. Tränaren ser{" "}
                 {shared.length ? <strong className="text-text">{shared.join(", ")}</strong> : "bara att du är med"}.
               </p>
+
+              {m.pastFeedback.length > 0 && <PastFeedback items={m.pastFeedback} />}
 
               {m.openFeedback ? (
                 <div className="rounded-2xl border border-amber/35 bg-amber-soft p-4">
@@ -99,5 +101,50 @@ export default async function MyTeamsPage({ searchParams }: PageProps<"/profil/l
         <JoinGroupForm defaultCode={code} defaultName={profile.display_name} />
       </Card>
     </>
+  );
+}
+
+/** Tidigare återkoppling: tränarens svar syns först. Tre senaste, resten bakom "Visa n till". */
+function PastFeedback({ items }: { items: FeedbackRequest[] }) {
+  const shown = items.slice(0, 3);
+  const rest = items.slice(3);
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-faint">Återkoppling</p>
+      <ul className="grid gap-2">
+        {shown.map((f) => (
+          <PastFeedbackItem key={f.id} f={f} />
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details className="group mt-2">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-muted hover:text-text">
+            Visa {rest.length} till
+          </summary>
+          <ul className="mt-2 grid gap-2">
+            {rest.map((f) => (
+              <PastFeedbackItem key={f.id} f={f} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function PastFeedbackItem({ f }: { f: FeedbackRequest }) {
+  const when = (iso: string | null) => relativeDay((iso ?? f.created_at).slice(0, 10)).toLowerCase();
+  return (
+    <li className={cx("rounded-2xl border p-3.5", f.reply ? "border-sky/30 bg-sky-soft" : "border-line bg-white/[0.03]")}>
+      {f.reply ? (
+        <>
+          <p className="text-xs font-semibold text-sky">Svar från tränaren · {when(f.replied_at)}</p>
+          <p className="mt-1 whitespace-pre-line">{f.reply}</p>
+        </>
+      ) : (
+        <p className="text-xs font-semibold text-faint">Tränaren har sett den · {when(f.resolved_at)}</p>
+      )}
+      {f.message && <p className="mt-1.5 text-sm text-muted">Du frågade: ”{f.message}”</p>}
+    </li>
   );
 }

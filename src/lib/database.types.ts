@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"feedback_requests": {
                   Row: {
-                    "created_at": string,"group_id": string,"id": string,"message": string | null,"resolved_at": string | null,"user_id": string
+                    "created_at": string,"group_id": string,"id": string,"message": string | null,"replied_at": string | null,"reply": string | null,"resolved_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"group_id": string,"id"?: string,"message"?: string | null,"resolved_at"?: string | null,"user_id"?: string
+                    "created_at"?: string,"group_id": string,"id"?: string,"message"?: string | null,"replied_at"?: string | null,"reply"?: string | null,"resolved_at"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"group_id"?: string,"id"?: string,"message"?: string | null,"resolved_at"?: string | null,"user_id"?: string
+                    "created_at"?: string,"group_id"?: string,"id"?: string,"message"?: string | null,"replied_at"?: string | null,"reply"?: string | null,"resolved_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {

@@ -16,6 +16,7 @@ import {
 } from "@/lib/data/activity";
 import { getActiveFocus, getIdentity, identityProgress } from "@/lib/data/plan";
 import { daysBetween, isoWeekNumber, relativeDay, todayISO, weekStartISO } from "@/lib/dates";
+import { getRecentReplies } from "@/lib/data/lag";
 import { computeNudges } from "@/lib/nudges";
 
 export const metadata: Metadata = { title: "Hem" };
@@ -25,7 +26,7 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
   if (profile.role === "coach") redirect("/tranare");
   const { vecka } = await searchParams;
   const today = todayISO();
-  const [{ main, complements }, week, nextMatch, open, sessions, dismissals, unreflected, identity] = await Promise.all([
+  const [{ main, complements }, week, nextMatch, open, sessions, dismissals, unreflected, identity, replies] = await Promise.all([
     getActiveFocus(),
     getWeekPlan(),
     getNextMatch(),
@@ -34,9 +35,10 @@ export default async function HomePage({ searchParams }: PageProps<"/hem">) {
     getDismissals(),
     getRecentUnreflectedMatch(),
     getIdentity(),
+    getRecentReplies(),
   ]);
 
-  const nudge = computeNudges({ sessions, main, complements, dismissals, today })[0];
+  const nudge = computeNudges({ sessions, main, complements, dismissals, replies, today })[0];
   const showReflectPrompt = unreflected && daysBetween(unreflected.match_date, today) <= 5;
 
   return (

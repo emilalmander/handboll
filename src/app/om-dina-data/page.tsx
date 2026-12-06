@@ -44,6 +44,10 @@ export default function PrivacyPage() {
             lämna laget när som helst – då ser tränaren ingenting längre. Reflektioner, anteckningar, utvärderingar,
             din spelidentitet, styrkor och begränsningar delas aldrig. Andra spelare i laget ser inte vad du delar.
           </p>
+          <p className="mt-2 text-muted">
+            Ber du om återkoppling ser tränaren din fråga och kan svara. Frågan och svaret sparas så att ni båda kan
+            se dem igen, tills du lämnar laget eller raderar ditt konto.
+          </p>
         </section>
 
         <section>
