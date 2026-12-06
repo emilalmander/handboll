@@ -177,7 +177,9 @@ Helhetstest i en mobilwebbläsare (kräver `npm run dev` igång och en Chromium 
 
    `db push` kör bara migreringarna. **Testdatan i `supabase/seed.sql` ska aldrig köras i produktion.**
 3. Under **Authentication → URL Configuration**: sätt *Site URL* till din domän (t.ex. `https://gameplan.vercel.app`) och lägg till `https://<din-domän>/auth/callback` som *Redirect URL*.
-4. Under **Authentication → Providers → Email**: slå på **Confirm email**. Ställ in egen SMTP (Authentication → Emails) – Supabase inbyggda mejltjänst är bara till för test och har låg gräns.
+4. E-post – välj ett av två:
+   - **Gratis, utan e-posttjänst:** under **Authentication → Providers → Email**, stäng av **Confirm email**. Spelarna kommer in direkt efter registreringen. "Glömt lösenord" skickar då inget mejl – sätt ett nytt lösenord med `supabase/snippets/nytt-losenord.sql`.
+   - **Med e-post:** slå på **Confirm email** och ställ in egen SMTP (Authentication → Emails), t.ex. ett eget Gmail-konto med applösenord. Supabase inbyggda mejltjänst skickar bara till medlemmar i ditt Supabase-team och har mycket låg gräns.
 5. Sätt minsta lösenordslängd till 8 (Authentication → Policies) så att det matchar appen.
 
 ### 2. Vercel
