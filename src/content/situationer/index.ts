@@ -89,6 +89,12 @@ export function isRelevantFor(situation: Situation, player: PlayerContext): bool
   return true;
 }
 
+/** Om spelaren har angett någon position på den sidan (allmänna situationer gäller alla). */
+export function hasPositionsFor(side: Side, player: PlayerContext): boolean {
+  if (side === "general") return true;
+  return (side === "attack" ? player.attackPositions : player.defensePositions).length > 0;
+}
+
 export function situationsFor(player: PlayerContext): Situation[] {
   return SITUATIONS.filter((s) => isRelevantFor(s, player));
 }

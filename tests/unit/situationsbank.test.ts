@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   SITUATIONS,
   getCategory,
+  hasPositionsFor,
   isRelevantFor,
   pickInspiration,
   searchSituations,
@@ -89,6 +90,16 @@ describe("anpassning efter position och spelhand", () => {
     expect(slugs).toContain("fysiskt-acceleration");
     expect(slugs).toContain("mv-straffkast");
     expect(isRelevantFor(SITUATIONS.find((s) => s.slug === "angripa-luckan")!, keeper)).toBe(false);
+  });
+
+  it("vet om någon saknar positioner på en sida (t.ex. en tränare)", () => {
+    const coach = { attackPositions: [], defensePositions: [], handedness: null };
+    expect(hasPositionsFor("attack", coach)).toBe(false);
+    expect(hasPositionsFor("defense", coach)).toBe(false);
+    expect(hasPositionsFor("general", coach)).toBe(true);
+    const onlyAttack = { attackPositions: ["V9"], defensePositions: [], handedness: null };
+    expect(hasPositionsFor("attack", onlyAttack)).toBe(true);
+    expect(hasPositionsFor("defense", onlyAttack)).toBe(false);
   });
 });
 

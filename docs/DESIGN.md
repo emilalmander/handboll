@@ -33,7 +33,10 @@ och vilka byggstenar (glastema, knappar, kort) som används. Nya sidor ska följ
   Ligger ovanför iPhone-hemindikatorn (`safe-area-inset-bottom`).
 - **Menyn minns var du var.** Varje del (Aktivitet, Samarbeten, Plan …) kommer ihåg senaste sidan under
   sessionen: Match → en match → Samarbeten → Aktivitet tar dig tillbaka till matchen. Trycker man på delen man
-  redan är i kommer man till delens startsida.
+  redan är i kommer man till delens startsida. Undantag: **Situationer** öppnas alltid från början, eftersom
+  det kändes som ett fel att hamna i den situation man senast läste.
+- **Situationer utan positioner:** saknar man positioner på en sida (till exempel en tränare) visas alla
+  situationer direkt, utan filtret "Mina positioner".
 - **Flikar** mellan sidor som hör ihop (Träning | Match, Plan | Veckan | Historik) ligger alltid först på sidan
   och står därför på exakt samma plats oavsett vald flik. Delens namn är detsamma överallt: menyn, fliken och
   tillbaka-knapparna säger "Plan".

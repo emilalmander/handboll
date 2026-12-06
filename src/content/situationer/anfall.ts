@@ -344,18 +344,18 @@ export const anfall: Situation[] = [
   },
   {
     slug: "kryss",
-    title: "Kryss mellan två spelare",
+    title: "Växel mellan två spelare",
     category: "anfall-samarbete",
     positions: ["V9", "M9", "H9", "V6", "H6"],
-    description: "Du och en medspelare kryssar för att skapa förvirring i försvaret.",
+    description: "Du och en medspelare växlar för att skapa förvirring i försvaret.",
     questions: [
-      "Hur reagerar försvaret på krysset?",
+      "Hur reagerar försvaret på växeln?",
       "När ska du ta bollen själv och när ska du lämna?",
       "Vad händer i ytan ni lämnar?",
     ],
     examples: [
       "Låtsas ta bollen och lämna – eller tvärtom.",
-      "Angrip luckan direkt efter krysset om försvaret lämnar över sent.",
+      "Angrip luckan direkt efter växeln om försvaret lämnar över sent.",
       "Prata om signalen innan ni kör.",
     ],
   },
@@ -551,12 +551,12 @@ export const anfall: Situation[] = [
   },
   {
     slug: "snabbt-mittkast",
-    title: "Snabbt mittkast",
+    title: "Snabbt avkast",
     category: "anfall-andrafas",
     positions: [...UTESPELARE],
     description: "Efter insläppt mål kan laget starta snabbt från mitten.",
     questions: [
-      "Vilken roll har du i ett snabbt mittkast?",
+      "Vilken roll har du i ett snabbt avkast?",
       "Hur snabbt kan du komma på plats?",
       "Vad letar ni efter i försvaret?",
     ],
@@ -602,7 +602,7 @@ export const anfall: Situation[] = [
   },
   {
     slug: "mv-snabbt-mittkast",
-    title: "Hjälpa laget till ett snabbt mittkast",
+    title: "Hjälpa laget till ett snabbt avkast",
     category: "anfall-andrafas",
     positions: ["MV"],
     description: "Efter insläppt mål kan du snabbt få bollen till mitten så att laget kan starta direkt.",
@@ -613,7 +613,7 @@ export const anfall: Situation[] = [
     ],
     examples: [
       "Ha en reservboll-rutin om bollen hamnar långt bort.",
-      "Spela direkt till den som ska ta mittkastet.",
+      "Spela direkt till den som ska ta avkastet.",
       "Fokusera på nästa handling – inte på målet du släppte in.",
     ],
   },
