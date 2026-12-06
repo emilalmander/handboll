@@ -238,5 +238,9 @@ begin
   values (test_group, alex, 'Alex #10', true, true, true, now() - interval '20 days');
   insert into public.feedback_requests (group_id, user_id, message, created_at)
   values (test_group, alex, 'Kan vi prata om när jag ska gå på kanten i stället för att skjuta?', now() - interval '1 day');
+  -- En tidigare, besvarad begäran (historik).
+  insert into public.feedback_requests (group_id, user_id, message, created_at, resolved_at, reply, replied_at)
+  values (test_group, alex, 'Hur kan jag bli bättre på att kliva som 2:a?', now() - interval '12 days',
+    now() - interval '11 days', 'Bra fråga! Titta på nians fötter, inte på bollen. Vi kör det på torsdag.', now() - interval '11 days');
 end;
 $$;

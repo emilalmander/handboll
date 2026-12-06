@@ -64,6 +64,27 @@ describe("varsamma påminnelser", () => {
     expect(nudges.map((n) => n.kind)).toContain("focus-not-working");
   });
 
+  it("tränarens svar visas först, och inte efter att spelaren läst det", () => {
+    const sessions = [session("2026-11-26", "no"), session("2026-11-24", "no"), session("2026-11-21", "no")];
+    const replies = [{ id: "r1", reply: "Bra fråga – vi kör det på torsdag.", replied_at: "2026-11-27T18:00:00Z" }];
+    const base = { sessions, main: null, complements: [], today };
+    const first = computeNudges({ ...base, replies, dismissals: new Map() })[0];
+    expect(first.kind).toBe("coach-reply");
+    expect(first.text).toContain("vi kör det på torsdag");
+    expect(first.href).toBe("/profil/lag");
+
+    const read = computeNudges({ ...base, replies, dismissals: new Map([["reply:r1", "2026-11-28T08:00:00Z"]]) });
+    expect(read.map((n) => n.kind)).not.toContain("coach-reply");
+
+    // Har spelaren läst det senaste svaret dyker inte ett äldre upp i stället.
+    const two = [...replies, { id: "r0", reply: "Ett äldre svar.", replied_at: "2026-11-20T18:00:00Z" }];
+    const afterRead = computeNudges({ ...base, replies: two, dismissals: new Map([["reply:r1", "2026-11-28T08:00:00Z"]]) });
+    expect(afterRead.map((n) => n.kind)).not.toContain("coach-reply");
+
+    const old = [{ ...replies[0], replied_at: "2026-11-01T18:00:00Z" }];
+    expect(computeNudges({ ...base, replies: old, dismissals: new Map() }).map((n) => n.kind)).not.toContain("coach-reply");
+  });
+
   it("inte efter en enstaka träning", () => {
     const nudges = computeNudges({ sessions: [session("2026-11-26", "no")], main: null, complements: [], dismissals: new Map(), today });
     expect(nudges).toHaveLength(0);

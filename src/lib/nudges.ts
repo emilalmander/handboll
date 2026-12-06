@@ -6,7 +6,7 @@ import { addDays, daysBetween, todayISO } from "./dates";
 // kommer inte tillbaka på flera veckor.
 // =====================================================================
 
-export type NudgeKind = "focus-not-working" | "review-due" | "talk-to-coach";
+export type NudgeKind = "coach-reply" | "focus-not-working" | "review-due" | "talk-to-coach";
 
 export type Nudge = {
   key: string;
@@ -16,10 +16,13 @@ export type Nudge = {
   questions?: string[];
   href?: string;
   cta?: string;
+  /** Texten på knappen som stänger påminnelsen (standard "Inte nu"). */
+  dismissLabel?: string;
 };
 
 type SessionLike = { session_date: string; outcome: string | null; focus_area_id: string | null; focus_title: string };
 type FocusLike = { id: string; title: string; level: string; started_on: string; review_on: string | null };
+type ReplyLike = { id: string; reply: string; replied_at: string };
 
 const SNOOZE_DAYS = 21;
 
@@ -34,10 +37,28 @@ export function computeNudges(input: {
   main: FocusLike | null;
   complements: FocusLike[];
   dismissals: Map<string, string>;
+  /** Tränarens svar på återkoppling (de senaste två veckorna). */
+  replies?: ReplyLike[];
   today?: string;
 }): Nudge[] {
   const today = input.today ?? todayISO();
   const nudges: Nudge[] = [];
+
+  // 0. Tränaren har svarat – viktigast, därför först. Bara det senaste svaret
+  // (alla syns under Mina lag), och det försvinner när spelaren tryckt "Läst".
+  const latest = [...(input.replies ?? [])].sort((a, b) => (a.replied_at < b.replied_at ? 1 : -1))[0];
+  if (latest && daysBetween(latest.replied_at.slice(0, 10), today) <= 14) {
+    const r = latest;
+    nudges.push({
+      key: `reply:${r.id}`,
+      kind: "coach-reply",
+      title: "Tränaren har svarat",
+      text: `”${r.reply.length > 160 ? `${r.reply.slice(0, 157).trimEnd()}…` : r.reply}”`,
+      href: "/profil/lag",
+      cta: "Se svaret",
+      dismissLabel: "Läst",
+    });
+  }
 
   // 1. Fokus som upprepade gånger inte gått att arbeta med.
   const recent = input.sessions
