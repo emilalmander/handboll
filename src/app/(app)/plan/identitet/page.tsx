@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ButtonLink, PageHeader, cx } from "@/components/ui";
 import { saveIdentityAll, saveIdentityAnswer } from "@/lib/actions/plan";
 import { requireProfile } from "@/lib/auth";
-import { IDENTITY_QUESTIONS, getIdentity, getTraits } from "@/lib/data/plan";
+import { IDENTITY_QUESTIONS, getActiveFocus, getIdentity, getTraits } from "@/lib/data/plan";
 import { TraitList } from "../trait-list";
 
 export const metadata: Metadata = { title: "Spelidentitet" };
@@ -16,7 +16,7 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
   await requireProfile();
   const { steg, fraga, alla } = await searchParams;
   const step = Math.min(Math.max(Number(steg) || 1, 1), TOTAL);
-  const [identity, traits] = await Promise.all([getIdentity(), getTraits()]);
+  const [identity, traits, { main }] = await Promise.all([getIdentity(), getTraits(), getActiveFocus()]);
 
   // ------------------------------------------------ Redigera allt på en gång
   if (alla) {
@@ -137,14 +137,36 @@ export default async function IdentityPage({ searchParams }: PageProps<"/plan/id
             </p>
           </div>
           <TraitList kind="strength" traits={traits.filter((t) => t.kind === "strength")} />
-          <div className="grid grid-cols-2 gap-2">
-            <ButtonLink href={prevHref ?? "/plan"} variant="secondary" size="lg">
-              ← Föregående
-            </ButtonLink>
-            <ButtonLink href="/plan" size="lg">
-              Klar
-            </ButtonLink>
-          </div>
+          {main ? (
+            <div className="grid grid-cols-2 gap-2">
+              <ButtonLink href={prevHref ?? "/plan"} variant="secondary" size="lg">
+                ← Föregående
+              </ButtonLink>
+              <ButtonLink href="/plan" size="lg">
+                Klar
+              </ButtonLink>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted">
+                Nästa steg: välj ditt <span className="font-semibold text-text">huvudfokus</span> – det du främst vill
+                utveckla just nu.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <ButtonLink href={prevHref ?? "/plan"} variant="secondary" size="lg">
+                  ← Föregående
+                </ButtonLink>
+                <ButtonLink href="/plan/fokus/ny?niva=main" size="lg">
+                  Fortsätt
+                </ButtonLink>
+              </div>
+              <div className="text-right text-sm font-semibold">
+                <Link href="/plan" className="text-muted hover:text-text">
+                  Fortsätt senare
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

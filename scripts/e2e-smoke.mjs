@@ -2,7 +2,7 @@
 // GAMEPLAN – helhetstest i webbläsaren (etapp 1)
 //
 // Skapar ett nytt konto och går igenom hela spelarflödet:
-// registrering → introduktion → spelidentitet → fokus → vecka →
+// registrering → introduktion → spelidentitet → fokus (en fråga i taget) → vecka →
 // träning → match → reflektion → egen situation → samarbeten → historik →
 // export → radering av kontot.
 //
@@ -92,23 +92,56 @@ await check("Spelidentitet i små steg + styrka", async () => {
   await page.getByLabel("Lägg till styrka").fill("Hårt skott");
   await page.getByRole("button", { name: "Lägg till" }).click();
   await page.getByText("Hårt skott").waitFor();
-  await page.getByRole("link", { name: "Klar" }).click();
-  await page.waitForURL(/\/plan$/);
-  await page.getByText("En spelare som vågar utmana").waitFor();
+  // Utan huvudfokus leder sista steget vidare till huvudfokus.
+  await page.getByText("Nästa steg: välj ditt").waitFor();
+  await page.getByRole("link", { name: "Fortsätt", exact: true }).click();
+  await page.waitForURL(/\/plan\/fokus\/ny\?niva=main/);
 });
 
-await check("Skapa huvudfokus med VAD/HUR/VARFÖR", async () => {
-  await page.getByRole("link", { name: "Välj huvudfokus" }).click();
-  await page.waitForURL(/\/plan\/fokus\/ny/);
-  await page.fill("#title", "Kliva med kontroll som 3:a");
-  await page.getByRole("button", { name: "Försvar", exact: true }).click();
+await check("Huvudfokus en fråga i taget (VAD/HUR/VARFÖR)", async () => {
+  await page.getByRole("link", { name: /Jag vet vad jag vill utveckla/ }).click();
+  await page.waitForURL(/skriv=1/);
+  const fortsatt = page.getByRole("button", { name: "Fortsätt", exact: true });
+  // Område krävs – appen säger till i stället för att gå vidare.
+  await fortsatt.click();
+  await page.getByRole("alert").filter({ hasText: "Välj ett område." }).waitFor();
+  await page.getByRole("button", { name: /^Försvar/ }).click();
+  await fortsatt.click();
+  // Styrkan från spelidentiteten syns som hjälp.
+  await page.getByText("Styrkor i din plan: Hårt skott").waitFor();
   await page.getByRole("button", { name: /Bygga bort en begränsning/ }).click();
+  await fortsatt.click();
+  // Rubrik krävs; förslag för området finns.
+  await fortsatt.click();
+  await page.getByRole("alert").filter({ hasText: "Ge ditt fokus en kort rubrik." }).waitFor();
+  await page.getByRole("button", { name: "Kliva i rätt läge" }).click();
+  assert.equal(await page.inputValue("#title"), "Kliva i rätt läge");
+  await page.fill("#title", "Kliva med kontroll som 3:a");
   await page.locator("textarea[name=what]").fill("Kliva mot nian utan att bli passerad.");
+  await fortsatt.click();
   await page.locator("textarea[name=how]").fill("När nian tar emot kliver jag, med korta steg.");
+  await fortsatt.click();
   await page.locator("textarea[name=why]").fill("Vi släpper in för många genombrott centralt.");
+  await fortsatt.click();
+  // Sammanfattning med allt ifyllt, och möjlighet att ändra.
+  await page.getByRole("heading", { name: "Ser det bra ut?" }).waitFor();
+  await page.getByText("Kliva mot nian utan att bli passerad.", { exact: true }).last().waitFor();
+  await page.getByRole("button", { name: "Ändra HUR" }).click();
+  await page.getByRole("heading", { name: "Hur ska du agera?" }).waitFor();
+  await fortsatt.click();
+  await fortsatt.click();
+  await page.getByRole("button", { name: "Om 4 veckor" }).click();
   await page.getByRole("button", { name: "Spara fokus" }).click();
   await page.waitForURL(/\/plan\/fokus\/[0-9a-f-]+\?ny=1/);
-  await page.getByText("Ditt fokus är sparat").waitFor();
+  await page.getByText("Ditt huvudfokus är sparat").waitFor();
+  await page.getByText(/Utvärdera/).first().waitFor();
+  // Nästa steg: kompletterande fokus (frivilligt) eller klart.
+  await page.getByRole("link", { name: "Lägg till kompletterande fokus" }).waitFor();
+  await page.getByRole("link", { name: "Klart – till startsidan" }).click();
+  await page.waitForURL(/\/hem/);
+  await page.goto(url("/plan"));
+  await page.getByText("En spelare som vågar utmana").waitFor();
+  assert.equal(await page.getByText("Välj ditt huvudfokus").count(), 0);
 });
 
 await check("Kompletterande fokus från situationsbanken (anpassad efter position och spelhand)", async () => {
@@ -120,8 +153,12 @@ await check("Kompletterande fokus från situationsbanken (anpassad efter positio
   await page.getByRole("link", { name: "Utgå från den här situationen" }).click();
   await page.waitForURL(/situation=h9-forsvarare-kliver-hogt/);
   assert.equal(await page.inputValue("#title"), "När försvararen kliver högt mot högernian");
+  // Området är redan valt utifrån situationen – bara att gå vidare.
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Fortsätt", exact: true }).click();
+  await page.getByText("Kompletterande fokus", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Spara fokus" }).click();
   await page.waitForURL(/\/plan\/fokus\/[0-9a-f-]+\?ny=1/);
+  await page.getByText("Frivilligt – du har 1 av 3.").waitFor();
 });
 
 await check("Veckoplanering", async () => {

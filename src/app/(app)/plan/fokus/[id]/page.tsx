@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { getSituation } from "@/content/situationer";
 import { FocusBadges } from "@/components/focus";
 import { SubmitButton } from "@/components/submit-button";
-import { Badge, Card, FormMessage, PageHeader, SectionTitle } from "@/components/ui";
+import { Badge, ButtonLink, Card, PageHeader, SectionTitle } from "@/components/ui";
 import { quickStartTraining } from "@/lib/actions/activity";
 import { promoteFocus } from "@/lib/actions/plan";
 import { requireProfile } from "@/lib/auth";
 import { getSessionsForFocus } from "@/lib/data/activity";
-import { getFocus } from "@/lib/data/plan";
+import { getActiveFocus, getFocus } from "@/lib/data/plan";
 import { formatDate, weeksSince } from "@/lib/dates";
 import { OUTCOMES, type Outcome } from "@/lib/labels";
 import { EndFocusForm, FocusEditForm } from "./focus-edit";
@@ -22,7 +22,7 @@ export default async function FocusPage({ params, searchParams }: PageProps<"/pl
   const { ny } = await searchParams;
   const focus = await getFocus(id);
   if (!focus) notFound();
-  const sessions = await getSessionsForFocus(id);
+  const [sessions, { complements }] = await Promise.all([getSessionsForFocus(id), getActiveFocus()]);
   const situation = getSituation(focus.situation_slug);
   const active = !focus.ended_at;
   const weeks = weeksSince(focus.started_on);
@@ -41,7 +41,29 @@ export default async function FocusPage({ params, searchParams }: PageProps<"/pl
         title={focus.title}
       />
 
-      {ny && <FormMessage success="Ditt fokus är sparat. Du hittar det på startsidan och när du väljer fokus på träningen." />}
+      {ny && active && (
+        <Card className="!border-lime/40">
+          <p role="status" className="font-semibold text-lime">
+            ✓ {focus.level === "main" ? "Ditt huvudfokus är sparat." : "Ditt fokus är sparat."}
+          </p>
+          <p className="mt-1 text-sm text-muted">Du hittar det på startsidan och när du väljer fokus på träningen.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <ButtonLink href="/hem">Klart – till startsidan</ButtonLink>
+            {complements.length < 3 && (
+              <ButtonLink href="/plan/fokus/ny?niva=complement" variant="secondary">
+                Lägg till kompletterande fokus
+              </ButtonLink>
+            )}
+          </div>
+          {complements.length < 3 && (
+            <p className="mt-2 text-xs text-faint">
+              {complements.length === 0
+                ? "Frivilligt – upp till tre saker vid sidan av huvudfokuset."
+                : `Frivilligt – du har ${complements.length} av 3.`}
+            </p>
+          )}
+        </Card>
+      )}
 
       <div className="mb-6 mt-4 flex flex-wrap items-center gap-2">
         <FocusBadges focus={focus} />

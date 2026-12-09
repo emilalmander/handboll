@@ -142,6 +142,16 @@ Väljaren är tillfällig. Ta bort `src/components/view-switcher.tsx`, `<ViewSwi
   ligger under "Borttagna" och kan läggas tillbaka.
 - **Spelidentitet:** varje svar har en egen "Ändra"-knapp, och "Redigera allt" visar alla frågor på en sida. Bara
   första gången går man igenom frågorna en i taget.
+- **Guidad start hela vägen till fokus:** Kom igång → spelidentitet → huvudfokus → (frivilligt) kompletterande fokus
+  → startsidan. Saknas huvudfokus leder spelidentitetens sista steg vidare dit, och Plan visar "Nästa steg: Välj ditt
+  huvudfokus" överst. När ett fokus är sparat finns två tydliga val: "Klart – till startsidan" eller "Lägg till
+  kompletterande fokus".
+- **Nytt fokus, en fråga i taget:** först tre vägar (skriv själv, välj en situation, hjälp mig upptäcka). Skriv
+  själv och situationer går in i en guide med stegen Område → Utgå från → Vad → Hur → Varför → Klart. Området och
+  rubriken är krav, resten är frivilligt. Under rubriken finns förslag: spelarens egna styrkor, möjligheter eller
+  begränsningar, och exempel för området (`src/lib/focus-guide.ts`). Sista steget visar allt med "Ändra" per rad,
+  typ av fokus (bara när det redan finns ett huvudfokus) och snabbval för utvärdering. "Tillbaka" och
+  "Fortsätt"/"Spara fokus" ligger i en docka ovanför menyn, så att knappen alltid syns.
 - **Situationsbanken:** varje kategori har en diskret egen färg (kant och ton i glaset) så att listan går att
   skumma.
 

@@ -34,7 +34,7 @@ Teknisk fördjupning: [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md). Design och layou
 | **Kom igång** | Namn, födelseår (frivilligt), spelhand, positioner i anfall och försvar – helt oberoende av varandra, med primär/sekundär. |
 | **Spelidentitet** | Fyra korta frågor, en i taget, som kan sparas och fortsättas senare. Avslutas med "dina största styrkor". |
 | **Styrkor, möjligheter, begränsningar** | Lägga till och ta bort (arkiveras i historiken). Visas alltid i pedagogisk ordning: styrkor först. |
-| **Långsiktigt fokus** | Ett huvudfokus + 1–3 kompletterande, med VAD / HUR / VARFÖR, område och inriktning. Tre vägar: skriv själv, välj i banken, eller "hjälp mig upptäcka" (frågor utifrån dina styrkor). Byta huvudfokus, avsluta med reflektion, utvärderingsdatum (fysiskt fokus: minst en månad). |
+| **Långsiktigt fokus** | Ett huvudfokus + 1–3 kompletterande, med VAD / HUR / VARFÖR, område och inriktning. Tre vägar: skriv själv, välj i banken, eller "hjälp mig upptäcka" (frågor utifrån dina styrkor). Man fyller i en fråga i taget med förslag från sin egen plan, och efter spelidentiteten leder appen vidare till huvudfokus. Byta huvudfokus, avsluta med reflektion, utvärderingsdatum (fysiskt fokus: minst en månad). |
 | **Följdfrågor** | När spelaren skriver visas korta reflekterande följdfrågor ("Vad innebär det för dig – konkret?"). Regelbaserat nu, förberett för AI. |
 | **Veckans fokus** | Välj en riktning för veckan utifrån långsiktigt fokus, egna fokus eller "alltid möjligt". Frivillig tillbakablick på förra veckan. |
 | **Situationsbank** | 82 situationer i 15 kategorier för alla positioner, anpassade efter position och spelhand. Sök, filtrera, dagens inspiration, egna situationer. Exempel presenteras som inspiration – inte facit. |

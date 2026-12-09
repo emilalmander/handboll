@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FocusRow, MainFocusCard } from "@/components/focus";
 import { PlusIcon } from "@/components/icons";
 import { PlanTabs } from "@/components/plan-tabs";
-import { ButtonLink, Card, EmptyState, FormMessage, SectionTitle, TwoCol } from "@/components/ui";
+import { ButtonLink, Card, FormMessage, SectionTitle, TwoCol } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { IDENTITY_QUESTIONS, getActiveFocus, getIdentity, getRemovedTraits, getTraits, identityProgress } from "@/lib/data/plan";
 import { APPROACH_ORDER } from "@/lib/labels";
@@ -33,6 +33,17 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <div className="mb-5">
           <FormMessage success="Din spelidentitet är sparad." />
         </div>
+      )}
+
+      {!main && (
+        <Card className="mb-6 !border-lime/40">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">Nästa steg</p>
+          <p className="mt-1 font-display text-2xl font-bold uppercase leading-tight">Välj ditt huvudfokus</p>
+          <p className="mt-1 text-sm text-muted">Det du främst vill utveckla just nu. Vi tar det en fråga i taget.</p>
+          <ButtonLink href="/plan/fokus/ny?niva=main" className="mt-4">
+            Välj huvudfokus
+          </ButtonLink>
+        </Card>
       )}
 
       <TwoCol
@@ -100,32 +111,26 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           </>
         }
         side={
-          <>
-            {/* ------------------------------------------------ Fokusområden */}
-            <SectionTitle>Fokus</SectionTitle>
-            <div className="grid gap-3">
-              {main ? (
-                <MainFocusCard focus={main} href={`/plan/fokus/${main.id}`} />
-              ) : (
-                <EmptyState
-                  title="Inget huvudfokus än"
-                  action={<ButtonLink href="/plan/fokus/ny?niva=main">Välj huvudfokus</ButtonLink>}
-                />
-              )}
-              {complements.map((f, i) => (
-                <FocusRow key={f.id} focus={f} href={`/plan/fokus/${f.id}`} label={`Kompletterande ${i + 1}`} />
-              ))}
-              {main && complements.length < 3 && (
-                <Link
-                  href="/plan/fokus/ny?niva=complement"
-                  className="glass flex items-center justify-center gap-2 rounded-2xl border border-dashed !border-line-strong py-3.5 text-sm font-semibold text-muted hover:!border-lime hover:text-lime"
-                >
-                  <PlusIcon className="h-4 w-4" /> Kompletterande fokus
-                </Link>
-              )}
-            </div>
-
-          </>
+          (main || complements.length > 0) && (
+            <>
+              {/* ------------------------------------------------ Fokusområden */}
+              <SectionTitle>Fokus</SectionTitle>
+              <div className="grid gap-3">
+                {main && <MainFocusCard focus={main} href={`/plan/fokus/${main.id}`} />}
+                {complements.map((f, i) => (
+                  <FocusRow key={f.id} focus={f} href={`/plan/fokus/${f.id}`} label={`Kompletterande ${i + 1}`} />
+                ))}
+                {main && complements.length < 3 && (
+                  <Link
+                    href="/plan/fokus/ny?niva=complement"
+                    className="glass flex items-center justify-center gap-2 rounded-2xl border border-dashed !border-line-strong py-3.5 text-sm font-semibold text-muted hover:!border-lime hover:text-lime"
+                  >
+                    <PlusIcon className="h-4 w-4" /> Kompletterande fokus
+                  </Link>
+                )}
+              </div>
+            </>
+          )
         }
       />
     </>
